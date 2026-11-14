@@ -127,8 +127,11 @@ export function csrfProtection(req, res, next) {
   const origin = req.get('origin');
   if (origin) {
     const sameOrigin = `${req.protocol}://${req.get('host')}`;
-    const configuredOrigins = (process.env.CORS_ORIGIN || process.env.PUBLIC_APP_URL || sameOrigin)
-      .split(',').map((value) => value.trim()).filter(Boolean);
+    const configuredOrigins = [
+      ...(process.env.CORS_ORIGIN || '').split(','),
+      ...(process.env.PUBLIC_APP_URL || '').split(','),
+      sameOrigin
+    ].map((value) => value.trim()).filter(Boolean);
     const developmentOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3000', 'http://127.0.0.1:3000'];
     const allowed = process.env.NODE_ENV === 'production' ? configuredOrigins : developmentOrigins;
     if (!allowed.includes(origin)) return res.status(403).json({ error: 'Asal permintaan tidak diizinkan.' });

@@ -5,7 +5,7 @@
 1. Buat project Supabase khusus PPDB dan simpan kredensialnya di password manager sekolah.
 2. Buka SQL Editor dan jalankan isi `supabase/migrations/20261114000100_ppdb_schema.sql`.
 3. Pastikan bucket `ppdb-documents` bersifat **private**, batas file 2 MB, dan hanya mengizinkan PDF/JPG/PNG.
-4. Salin connection string Supabase **transaction pooler**. Simpan sebagai `DATABASE_URL` di Vercel. Jangan gunakan database password langsung di source code.
+4. Salin connection string Supabase **transaction pooler** (port `6543`). Simpan sebagai `DATABASE_URL` di Vercel dan tambahkan `?workaround=supabase-pooler.vercel` di ujung URI (atau `&workaround=...` jika URI sudah memiliki query). Jangan gunakan database password langsung di source code.
 5. Salin Project URL dan service role key untuk `SUPABASE_URL` serta `SUPABASE_SERVICE_ROLE_KEY`. Service role key hanya berada di server Vercel; jangan menambahkan key ke variabel `VITE_*`.
 
 ## 2. Vercel
