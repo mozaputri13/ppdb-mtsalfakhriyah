@@ -92,7 +92,7 @@ export default function AdminDashboard() {
             Dashboard Data Pendaftar PPDB
           </h1>
           <p style={{ fontSize: '13.5px', color: 'var(--text-muted)' }}>
-            Kelola, verifikasi berkas, dan pantau seluruh peserta didik baru tahun ajaran 2026/2027
+            Kelola dan pantau proses pendaftaran peserta didik baru.
           </p>
         </div>
 

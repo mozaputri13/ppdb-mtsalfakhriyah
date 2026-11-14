@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { SCHOOL_INFO } from '../data/mockData';
 import { api } from '../services/api';
 import {
   Calendar,
@@ -25,7 +24,7 @@ import Skeleton, { CardSkeleton } from '../components/Skeleton';
 import ErrorBanner from '../components/ErrorBanner';
 
 export default function PublicHome() {
-  const { navigateTo, globalSimState, isBackendConnected } = useApp();
+  const { navigateTo, globalSimState, isBackendConnected, schoolInfo: SCHOOL_INFO } = useApp();
   const [openFaq, setOpenFaq] = useState(null);
   const [announcementData, setAnnouncementData] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -49,59 +48,47 @@ export default function PublicHome() {
 
   const jalurList = [
     {
-      id: 'zonasi',
-      name: 'Jalur Zonasi',
-      quotaPercent: '50%',
-      quotaStudents: '108 Siswa',
+      id: 'reguler',
+      name: 'Jalur Reguler',
+      quotaPercent: 'Kuota',
+      quotaStudents: 'Belum ditetapkan',
       color: '#15803d',
       bgLight: '#ecfdf5',
       borderColor: '#86efac',
       icon: Compass,
-      desc: 'Diperuntukkan bagi calon peserta didik yang berdomisili di dalam wilayah zonasi terdekat dengan sekolah berdasarkan alamat Kartu Keluarga (KK).',
-      syarat: ['KK diterbitkan minimal 1 tahun', 'Radius domisili terverifikasi sistem', 'Ijazah/SKL SD/MI']
+      desc: 'Informasi persyaratan dan alokasi jalur reguler akan diumumkan oleh panitia sekolah.',
+      syarat: ['Menunggu pengumuman resmi panitia']
     },
     {
       id: 'prestasi',
       name: 'Jalur Prestasi',
-      quotaPercent: '30%',
-      quotaStudents: '65 Siswa',
+      quotaPercent: 'Kuota',
+      quotaStudents: 'Belum ditetapkan',
       color: '#0284c7',
       bgLight: '#e0f2fe',
       borderColor: '#7dd3fc',
       icon: Trophy,
-      desc: 'Dibuka untuk calon siswa dengan nilai rata-rata rapor tertinggi serta sertifikat/piagam kejuaraan akademik, sains, seni, maupun olahraga.',
-      syarat: ['Rata-rata nilai rapor min. 80.0', 'Sertifikat kejuaraan resmi (jika ada)', 'Portofolio prestasi']
+      desc: 'Informasi persyaratan dan alokasi jalur prestasi akan diumumkan oleh panitia sekolah.',
+      syarat: ['Menunggu pengumuman resmi panitia']
     },
     {
       id: 'afirmasi',
       name: 'Jalur Afirmasi',
-      quotaPercent: '15%',
-      quotaStudents: '32 Siswa',
+      quotaPercent: 'Kuota',
+      quotaStudents: 'Belum ditetapkan',
       color: '#d97706',
       bgLight: '#fef3c7',
       borderColor: '#fde68a',
       icon: HeartHandshake,
-      desc: 'Didedikasikan untuk calon siswa dari keluarga ekonomi kurang mampu serta penyandang disabilitas yang memenuhi kualifikasi sekolah.',
-      syarat: ['Pemegang KIP / PKH / KKS aktif', 'Surat pernyataan orang tua', 'Surat rekomendasi dinas sosial']
-    },
-    {
-      id: 'mutasi',
-      name: 'Jalur Perpindahan Tugas',
-      quotaPercent: '5%',
-      quotaStudents: '11 Siswa',
-      color: '#7c3aed',
-      bgLight: '#f5f3ff',
-      borderColor: '#ddd6fe',
-      icon: Building2,
-      desc: 'Disediakan khusus bagi calon siswa yang orang tua/walinya dipindahtugaskan secara resmi oleh instansi/lembaga serta untuk anak pendidik/tenaga kependidikan.',
-      syarat: ['Surat penugasan resmi orang tua', 'SK mengajar (bagi anak guru)', 'Surat keterangan domisili baru']
+      desc: 'Informasi persyaratan dan alokasi jalur afirmasi akan diumumkan oleh panitia sekolah.',
+      syarat: ['Menunggu pengumuman resmi panitia']
     }
   ];
 
   const faqs = [
     {
       q: 'Apakah pendaftaran calon peserta didik baru dikenakan biaya?',
-      a: 'Tidak. Seluruh tahapan pendaftaran PPDB daring di MTs / SMP Negeri 1 Harapan Bangsa 100% bebas biaya (gratis tanpa pungutan liar).'
+      a: 'Informasi resmi mengenai biaya pendaftaran akan disampaikan langsung oleh panitia sekolah.'
     },
     {
       q: 'Bagaimana jika ijazah resmi dari SD/MI belum diterbitkan?',
@@ -215,7 +202,7 @@ export default function PublicHome() {
                 <span className="badge-pulse">
                   <span className="badge-dot"></span>
                 </span>
-                <span>PPDB TAHUN AJARAN {SCHOOL_INFO.academicYear} RESMI DIBUKA</span>
+                <span>PORTAL PPDB {SCHOOL_INFO.academicYear === 'Belum ditetapkan' ? '• INFORMASI SEGERA DIPERBARUI' : `TAHUN AJARAN ${SCHOOL_INFO.academicYear}`}</span>
               </div>
 
               {/* Title */}
@@ -230,7 +217,7 @@ export default function PublicHome() {
                 }}
               >
                 Mulai Langkah Masa Depan di{' '}
-                <span className="gradient-text-emerald">Sekolah Unggulan Berkarakter.</span>
+                <span className="gradient-text-emerald">MTs Al-Fakhiriyah.</span>
               </h1>
 
               {/* Subtitle */}
@@ -302,8 +289,8 @@ export default function PublicHome() {
                     <Award size={20} />
                   </div>
                   <div>
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a' }}>Akreditasi A Unggul</div>
-                    <div style={{ fontSize: '11.5px', color: '#64748b' }}>Standar Nasional Pendidikan</div>
+                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a' }}>Profil Sekolah</div>
+                    <div style={{ fontSize: '11.5px', color: '#64748b' }}>Informasi dari panitia sekolah</div>
                   </div>
                 </div>
 
@@ -323,8 +310,8 @@ export default function PublicHome() {
                     <ShieldCheck size={20} />
                   </div>
                   <div>
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a' }}>100% Bebas Biaya</div>
-                    <div style={{ fontSize: '11.5px', color: '#64748b' }}>Tanpa Pungutan Liar</div>
+                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a' }}>Informasi Biaya</div>
+                    <div style={{ fontSize: '11.5px', color: '#64748b' }}>Menunggu pengumuman resmi</div>
                   </div>
                 </div>
               </div>
@@ -343,8 +330,9 @@ export default function PublicHome() {
                 }}
               >
                 <img
-                  src="/images/hero-students.jpg"
-                  alt="Siswa-siswi Berprestasi PPDB SMP Negeri 1 Harapan"
+                  src="/images/mts-al-fakhiriyah-students.png"
+                  alt="Siswa-siswi MTs Al-Fakhiriyah Pasirpulus Jampangkulon mengikuti kegiatan sekolah"
+                  fetchPriority="high"
                   style={{
                     width: '100%',
                     height: 'auto',
@@ -421,8 +409,8 @@ export default function PublicHome() {
               >
                 <span style={{ fontSize: '22px' }}>📊</span>
                 <div>
-                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--primary)' }}>Kuota 216 Siswa</div>
-                  <div style={{ fontSize: '11px', color: '#64748b' }}>4 Jalur Penerimaan</div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--primary)' }}>Informasi PPDB</div>
+                  <div style={{ fontSize: '11px', color: '#64748b' }}>Ditetapkan oleh panitia</div>
                 </div>
               </div>
             </div>
@@ -441,15 +429,15 @@ export default function PublicHome() {
             }}
           >
             <div style={{ textAlign: 'center', padding: '10px' }}>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: 'var(--primary)' }}>216</div>
+              <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--primary)' }}>{SCHOOL_INFO.quota.total ?? 'Belum ditetapkan'}</div>
               <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a' }}>Total Daya Tampung</div>
-              <div style={{ fontSize: '11.5px', color: '#64748b' }}>Kuota Resmi Tahun 2026</div>
+              <div style={{ fontSize: '11.5px', color: '#64748b' }}>Menunggu keputusan panitia</div>
             </div>
 
             <div style={{ textAlign: 'center', padding: '10px', borderLeft: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: '#0284c7' }}>4 Jalur</div>
+              <div style={{ fontSize: '32px', fontWeight: 800, color: '#0284c7' }}>3 Jalur</div>
               <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a' }}>Pilihan Pendaftaran</div>
-              <div style={{ fontSize: '11.5px', color: '#64748b' }}>Zonasi, Prestasi, Afirmasi, Mutasi</div>
+              <div style={{ fontSize: '11.5px', color: '#64748b' }}>Reguler, Prestasi, Afirmasi</div>
             </div>
 
             <div style={{ textAlign: 'center', padding: '10px', borderLeft: '1px solid var(--border)' }}>
@@ -528,7 +516,7 @@ export default function PublicHome() {
                         border: `1px solid ${j.borderColor}`
                       }}
                     >
-                      {j.quotaPercent} Kuota
+                      {j.quotaPercent} {j.quotaPercent === 'Kuota' ? 'Belum ditetapkan' : ''}
                     </span>
                   </div>
 
@@ -698,7 +686,7 @@ export default function PublicHome() {
                 <Calendar size={28} />
               </div>
               <h3 style={{ fontSize: '19px', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
-                Pengumuman Dijadwalkan Pada {SCHOOL_INFO.registrationSchedule.announcementDate}
+                Jadwal pengumuman akan ditetapkan panitia
               </h3>
               <p style={{ fontSize: '14.5px', color: '#64748b', maxWidth: '540px', margin: '0 auto 20px', lineHeight: 1.6 }}>
                 Hasil seleksi resmi seluruh jalur akan diumumkan serentak setelah tahapan verifikasi dokumen selesai dilakukan oleh panitia.
@@ -827,7 +815,7 @@ export default function PublicHome() {
               </div>
               <h3 style={{ fontSize: '17px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Pengumuman & Cetak Bukti</h3>
               <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.6 }}>
-                Lihat hasil seleksi kelulusan dan unduh lembar Tanda Bukti Pendaftaran resmi ber-QR Code untuk daftar ulang.
+                Lihat status pendaftaran dan informasi yang diterbitkan panitia sekolah.
               </p>
             </div>
           </div>
@@ -839,13 +827,13 @@ export default function PublicHome() {
         <div className="container">
           <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 44px' }}>
             <div style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '13px', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.05em' }}>
-              Keunggulan Lembaga
+              Informasi Layanan
             </div>
             <h2 style={{ fontSize: '30px', fontWeight: 800, color: '#0f172a', marginBottom: '10px' }}>
-              Mengapa Memilih {SCHOOL_INFO.name}?
+              Fitur Portal PPDB
             </h2>
             <p style={{ fontSize: '15px', color: 'var(--text-muted)' }}>
-              Fasilitas pembelajaran modern dan program pembinaan kepribadian unggul untuk generasi emas.
+              Portal ini membantu proses pendaftaran dan komunikasi status antara calon siswa dan panitia.
             </p>
           </div>
 
@@ -854,9 +842,9 @@ export default function PublicHome() {
               <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#ecfdf5', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
                 <Laptop size={24} />
               </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Laboratorium Komputer & AI</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Pendaftaran Daring</h3>
               <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.6 }}>
-                Didukung 3 lab komputer berkecepatan tinggi, kurikulum literasi digital, dan pembelajaran coding untuk siswa.
+                Isi formulir pendaftaran dari perangkat yang terhubung ke internet.
               </p>
             </div>
 
@@ -864,9 +852,9 @@ export default function PublicHome() {
               <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
                 <BookOpen size={24} />
               </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Program Tahfidz & Karakter</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Penyimpanan Berkas Privat</h3>
               <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.6 }}>
-                Pembiasaan ibadah harian, program tahfidz Al-Qur'an terpadu, dan pembentukan akhlak karimah berakhlak mulia.
+                Berkas pendaftaran hanya dapat diakses pemilik akun dan panitia yang berwenang.
               </p>
             </div>
 
@@ -874,9 +862,9 @@ export default function PublicHome() {
               <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#fef3c7', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
                 <Trophy size={24} />
               </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>18 Ekstrakurikuler Pilihan</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Pantau Status</h3>
               <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.6 }}>
-                Mulai dari Robotik, Pramuka, Palang Merah Remaja, Seni Musik Islami, hingga Futsal berprestasi tingkat nasional.
+                Lihat perkembangan dan catatan revisi pendaftaran pada dashboard siswa.
               </p>
             </div>
 
@@ -910,7 +898,7 @@ export default function PublicHome() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px', paddingBottom: '14px', borderBottom: '1px solid var(--border)' }}>
                 <Calendar size={24} style={{ color: 'var(--primary)' }} />
                 <div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>Jadwal Resmi PPDB 2026</h3>
+                  <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>Jadwal PPDB</h3>
                   <div style={{ fontSize: '12px', color: '#64748b' }}>Waktu Indonesia Barat (WIB)</div>
                 </div>
               </div>
@@ -978,7 +966,7 @@ export default function PublicHome() {
               >
                 <ShieldCheck size={22} style={{ color: 'var(--primary)', flexShrink: 0, marginTop: '2px' }} />
                 <div style={{ fontSize: '12.5px', color: '#166534', lineHeight: 1.5 }}>
-                  <strong>Kepatuhan Privasi Data (UU PDP No. 27/2022)</strong>: Dokumen kependudukan dan NIK calon siswa disimpan di ruang penyimpanan terisolasi dengan enkripsi UUID dan hanya dapat diakses oleh Panitia Verifikator resmi.
+                  <strong>Perlindungan Berkas Pendaftar</strong>: Berkas disimpan di penyimpanan privat dan dilayani melalui backend setelah pemeriksaan hak akses.
                 </div>
               </div>
             </div>
@@ -1077,7 +1065,7 @@ export default function PublicHome() {
                 Siap Bergabung dengan {SCHOOL_INFO.name}?
               </h2>
               <p style={{ color: '#dcfce7', fontSize: '16px', maxWidth: '620px', margin: '0 auto 28px', lineHeight: 1.6 }}>
-                Segera daftarkan putra-putri Anda sebelum batas waktu pendaftaran <strong>30 Juni 2026</strong> ditutup. Kuota terbatas 216 peserta didik!
+                Jadwal, persyaratan, dan kuota akan diumumkan setelah ditetapkan oleh panitia sekolah.
               </p>
               <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
                 <button

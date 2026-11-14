@@ -1,17 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { User, ShieldCheck, AlertCircle } from 'lucide-react';
 import ErrorBanner from '../components/ErrorBanner';
 
 export default function AuthPage() {
-  const { login, register, pageParam, globalSimState } = useApp();
+  const { login, register, pageParam, globalSimState, navigateTo } = useApp();
 
-  // Role tab: 'student' or 'admin'
-  const initialRole = pageParam === 'admin' ? 'admin' : 'student';
-  const initialMode = pageParam === 'register' ? 'register' : 'login';
-
-  const [roleTab, setRoleTab] = useState(initialRole);
-  const [studentMode, setStudentMode] = useState(initialMode);
+  const isAdminPage = pageParam === 'admin';
+  const studentMode = pageParam === 'register' ? 'register' : 'login';
 
   // Form states
   const [formData, setFormData] = useState({
@@ -21,10 +17,13 @@ export default function AuthPage() {
     password: '',
     confirmPassword: '',
     adminEmail: '',
-    adminPassword: ''
+    adminPassword: '',
+    adminOtp: ''
   });
 
   const [formError, setFormError] = useState('');
+
+  useEffect(() => setFormError(''), [pageParam]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -46,7 +45,7 @@ export default function AuthPage() {
       if (studentMode === 'register') {
         await register({ nisn: formData.nisn, nama: formData.nama, email: formData.email, password: formData.password });
       } else {
-        await login('student', { identifier: formData.nisn, password: formData.password });
+        await login('student', { nisn: formData.nisn, password: formData.password });
       }
     } catch (err) {
       setFormError(err.message || 'Autentikasi gagal. Silakan coba lagi.');
@@ -55,13 +54,13 @@ export default function AuthPage() {
 
   const handleAdminSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.adminEmail || !formData.adminPassword) {
-      setFormError('Email petugas dan kata sandi wajib diisi.');
+    if (!formData.adminEmail || !formData.adminPassword || !/^\d{6}$/.test(formData.adminOtp)) {
+      setFormError('Email, kata sandi, dan kode autentikator 6 digit wajib diisi.');
       return;
     }
 
     try {
-      await login('admin', { identifier: formData.adminEmail, password: formData.adminPassword });
+      await login('admin', { email: formData.adminEmail, password: formData.adminPassword, otp: formData.adminOtp });
     } catch (err) {
       setFormError(err.message || 'Autentikasi gagal. Silakan coba lagi.');
     }
@@ -71,52 +70,9 @@ export default function AuthPage() {
     <div style={{ padding: '60px 20px', minHeight: 'calc(100vh - 180px)', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
       <div className="card" style={{ width: '100%', maxWidth: '460px', padding: '32px 28px', boxShadow: 'var(--shadow-md)' }}>
         
-        {/* Role Switcher Tabs */}
-        <div style={{ display: 'flex', borderBottom: '2px solid var(--border)', marginBottom: '24px' }}>
-          <button
-            onClick={() => { setRoleTab('student'); setFormError(''); }}
-            style={{
-              flex: 1,
-              background: 'none',
-              border: 'none',
-              padding: '10px 0',
-              fontFamily: 'inherit',
-              fontSize: '14.5px',
-              fontWeight: roleTab === 'student' ? 700 : 500,
-              color: roleTab === 'student' ? 'var(--primary)' : 'var(--text-muted)',
-              borderBottom: roleTab === 'student' ? '2px solid var(--primary)' : '2px solid transparent',
-              marginBottom: '-2px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px'
-            }}
-          >
-            <User size={16} /> Calon Siswa
-          </button>
-          <button
-            onClick={() => { setRoleTab('admin'); setFormError(''); }}
-            style={{
-              flex: 1,
-              background: 'none',
-              border: 'none',
-              padding: '10px 0',
-              fontFamily: 'inherit',
-              fontSize: '14.5px',
-              fontWeight: roleTab === 'admin' ? 700 : 500,
-              color: roleTab === 'admin' ? 'var(--primary)' : 'var(--text-muted)',
-              borderBottom: roleTab === 'admin' ? '2px solid var(--primary)' : '2px solid transparent',
-              marginBottom: '-2px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px'
-            }}
-          >
-            <ShieldCheck size={16} /> Panitia / Admin
-          </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '22px', color: 'var(--primary)', fontSize: '13px', fontWeight: 700 }}>
+          {isAdminPage ? <ShieldCheck size={17} /> : <User size={17} />}
+          <span>{isAdminPage ? 'Portal khusus panitia' : 'Portal calon siswa'}</span>
         </div>
 
         {/* Global Error Banner Simulation */}
@@ -151,7 +107,7 @@ export default function AuthPage() {
         {/* ==============================================================
             TAB SISWA: LOGIN / REGISTER
             ============================================================== */}
-        {roleTab === 'student' && (
+        {!isAdminPage && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
               <div>
@@ -164,10 +120,7 @@ export default function AuthPage() {
               </div>
               <button
                 className="btn btn-outline btn-sm"
-                onClick={() => {
-                  setStudentMode(studentMode === 'register' ? 'login' : 'register');
-                  setFormError('');
-                }}
+                onClick={() => navigateTo('auth', studentMode === 'register' ? 'login' : 'register')}
               >
                 {studentMode === 'register' ? 'Masuk' : 'Daftar Baru'}
               </button>
@@ -266,13 +219,21 @@ export default function AuthPage() {
                 {studentMode === 'register' ? 'Buat Akun Siswa Baru →' : 'Masuk ke Dashboard Siswa →'}
               </button>
             </form>
+            {studentMode === 'login' && (
+              <p style={{ marginTop: '16px', textAlign: 'center', fontSize: '12px', color: 'var(--text-muted)' }}>
+                Lupa kata sandi? Hubungi panitia sekolah untuk pemulihan akun.
+              </p>
+            )}
+            <button type="button" className="btn btn-outline btn-sm" style={{ width: '100%', marginTop: '12px' }} onClick={() => navigateTo('auth', 'admin')}>
+              Masuk sebagai panitia
+            </button>
           </div>
         )}
 
         {/* ==============================================================
             TAB ADMIN / PANITIA: PORTAL TERTUTUP
             ============================================================== */}
-        {roleTab === 'admin' && (
+        {isAdminPage && (
           <div>
             <div style={{ marginBottom: '18px' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 800 }}>Portal Panitia PPDB</h2>
@@ -287,13 +248,33 @@ export default function AuthPage() {
                   Email Petugas Panitia <span className="req">*</span>
                 </label>
                 <input
-                  type="text"
+                  type="email"
                   name="adminEmail"
                   className="form-input"
                   value={formData.adminEmail}
                   onChange={handleChange}
                   required
                 />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="admin-otp">
+                  Kode autentikator <span className="req">*</span>
+                </label>
+                <input
+                  id="admin-otp"
+                  type="text"
+                  name="adminOtp"
+                  className="form-input"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  value={formData.adminOtp}
+                  onChange={handleChange}
+                  required
+                />
+                <div className="form-hint">Masukkan kode 6 digit dari aplikasi autentikator panitia.</div>
               </div>
 
               <div className="form-group">
@@ -328,6 +309,9 @@ export default function AuthPage() {
             >
               🔒 <strong>Catatan Keamanan:</strong> Akun admin disiapkan langsung oleh sekolah dan tidak memiliki pendaftaran terbuka bagi publik.
             </div>
+            <button type="button" className="btn btn-outline btn-sm" style={{ width: '100%', marginTop: '12px' }} onClick={() => navigateTo('auth', 'login')}>
+              Kembali ke login siswa
+            </button>
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { REGISTRATION_STATUSES, SCHOOL_INFO } from '../data/mockData';
+import { REGISTRATION_STATUSES } from '../data/mockData';
 import StatusBadge from '../components/StatusBadge';
 import {
   CheckCircle2,
@@ -13,7 +13,8 @@ export default function SelectionManager() {
     applicants,
     setSelectionDecision,
     isAnnouncementPublished,
-    togglePublishAnnouncement
+    togglePublishAnnouncement,
+    schoolInfo: SCHOOL_INFO
   } = useApp();
 
   const [jalurFilter, setJalurFilter] = useState('ALL');
@@ -75,10 +76,10 @@ export default function SelectionManager() {
         <div className="card" style={{ padding: '16px', background: 'var(--primary-light)', border: '1px solid var(--soft-green)' }}>
           <div style={{ fontSize: '12px', color: 'var(--primary)', fontWeight: 700 }}>KUOTA DAYA TAMPUNG</div>
           <div style={{ fontSize: '28px', fontWeight: 800, color: 'var(--primary)', margin: '4px 0' }}>
-            {SCHOOL_INFO.quota.total} Siswa
+            {SCHOOL_INFO.quota.total ?? 'Belum ditetapkan'}
           </div>
           <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-            Reguler ({SCHOOL_INFO.quota.reguler}) • Prestasi ({SCHOOL_INFO.quota.prestasi}) • Afirmasi ({SCHOOL_INFO.quota.afirmasi})
+            Kuota per jalur menunggu konfigurasi panitia.
           </div>
         </div>
 
@@ -88,7 +89,7 @@ export default function SelectionManager() {
             {acceptedCount} Siswa
           </div>
           <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-            Sisa Kuota: <strong>{SCHOOL_INFO.quota.total - acceptedCount} Kursi</strong>
+            Sisa Kuota: <strong>{SCHOOL_INFO.quota.total == null ? 'Belum ditetapkan' : `${Math.max(0, SCHOOL_INFO.quota.total - acceptedCount)} Kursi`}</strong>
           </div>
         </div>
       </div>

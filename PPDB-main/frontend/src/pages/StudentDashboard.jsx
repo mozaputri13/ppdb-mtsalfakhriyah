@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { REGISTRATION_STATUSES, SCHOOL_INFO } from '../data/mockData';
+import { REGISTRATION_STATUSES } from '../data/mockData';
 import StatusBadge from '../components/StatusBadge';
 import {
   Printer,
@@ -21,7 +21,8 @@ export default function StudentDashboard() {
     navigateTo,
     isAnnouncementPublished,
     globalSimState,
-    showToast
+    showToast,
+    schoolInfo: SCHOOL_INFO
   } = useApp();
 
   const myRecord = applicants.find((a) => a.nisn === currentUser?.nisn);
@@ -262,7 +263,7 @@ export default function StudentDashboard() {
                   <button className="btn btn-primary btn-sm" onClick={() => showToast('Mengunduh Surat Keputusan Penerimaan Resmi...', 'success')}>
                     Unduh Surat Keterangan Diterima (PDF)
                   </button>
-                  <button className="btn btn-outline btn-sm" onClick={() => showToast('Jadwal Daftar Ulang: 6 - 10 Juli 2026 di Ruang Tata Usaha Sekolah.', 'info')}>
+                  <button className="btn btn-outline btn-sm" onClick={() => showToast('Silakan hubungi panitia untuk informasi daftar ulang.', 'info')}>
                     Petunjuk Daftar Ulang
                   </button>
                 </div>
@@ -284,7 +285,7 @@ export default function StudentDashboard() {
           >
             <Sparkles size={24} style={{ color: 'var(--primary)', flexShrink: 0 }} />
             <div style={{ fontSize: '13.5px', color: 'var(--text-muted)' }}>
-              <strong>Pengumuman Kelulusan Belum Diterbitkan:</strong> Keputusan seleksi resmi dijadwalkan pada <strong>{SCHOOL_INFO.registrationSchedule.announcementDate}</strong>. Panitia saat ini sedang memproses pemeringkatan akhir.
+              <strong>Pengumuman Kelulusan Belum Diterbitkan:</strong> Hasil seleksi akan ditampilkan setelah diterbitkan oleh panitia.
             </div>
           </div>
         )

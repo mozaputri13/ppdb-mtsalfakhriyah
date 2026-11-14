@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import 'dotenv/config';
+import { pathToFileURL } from 'node:url';
 import { initDatabase } from './db/database.js';
 import { seedInitialData } from './db/seed.js';
 
@@ -13,7 +14,23 @@ import publicRoutes from './routes/public.routes.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
+app.set('trust proxy', process.env.TRUST_PROXY === 'true' || process.env.VERCEL === '1' ? 1 : false);
+
+if (process.env.NODE_ENV === 'production') {
+  const publicUrl = process.env.PUBLIC_APP_URL || '';
+  const supabaseUrl = process.env.SUPABASE_URL || '';
+  const corsOrigins = (process.env.CORS_ORIGIN || '').split(',').map((value) => value.trim()).filter(Boolean);
+  if (!/^[a-f0-9]{64}$/i.test(process.env.MFA_ENCRYPTION_KEY || '')) {
+    throw new Error('MFA_ENCRYPTION_KEY production wajib berupa 64 karakter hex.');
+  }
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY wajib diisi di production.');
+  if (process.env.DATABASE_SSL === 'false') throw new Error('Koneksi database wajib memakai TLS di production.');
+  if (!publicUrl || new URL(publicUrl).protocol !== 'https:') throw new Error('PUBLIC_APP_URL production wajib memakai HTTPS.');
+  if (!supabaseUrl || new URL(supabaseUrl).protocol !== 'https:') throw new Error('SUPABASE_URL production wajib memakai HTTPS.');
+  if (corsOrigins.length && !corsOrigins.includes(new URL(publicUrl).origin)) {
+    throw new Error('CORS_ORIGIN harus mencakup origin PUBLIC_APP_URL.');
+  }
+}
 
 // CORS configuration: local development origins, or explicitly configured production origins.
 const allowedOrigins = process.env.NODE_ENV === 'production'
@@ -26,14 +43,17 @@ const allowedOrigins = process.env.NODE_ENV === 'production'
   ];
 
 app.use(cors({
-  origin: allowedOrigins,
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(null, false);
+  },
   credentials: true
 }));
 
 // Security headers middleware
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
@@ -49,7 +69,7 @@ app.get('/api/health', (req, res) => {
     status: 'ok', 
     time: new Date().toISOString(), 
     service: 'PPDB Backend API',
-    version: '1.0.0-phase5' 
+    version: '1.0.0'
   });
 });
 
@@ -81,10 +101,9 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: message });
 });
 
-// Start server
 async function start() {
   try {
-    initDatabase();
+    await initDatabase();
     if (process.env.NODE_ENV !== 'production') {
       await seedInitialData();
     }
@@ -100,4 +119,8 @@ async function start() {
   }
 }
 
-start();
+export default app;
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  start();
+}

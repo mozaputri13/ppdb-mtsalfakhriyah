@@ -1,43 +1,46 @@
-// Middleware pembatas frekuensi permintaan (Rate Limiting) untuk pencegahan serangan brute-force
-const ipRequestHistory = new Map();
-
-// Pembersihan berkala setiap 10 menit
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, timestamps] of ipRequestHistory.entries()) {
-    const valid = timestamps.filter(t => now - t < 15 * 60 * 1000);
-    if (valid.length === 0) {
-      ipRequestHistory.delete(ip);
-    } else {
-      ipRequestHistory.set(ip, valid);
-    }
-  }
-}, 10 * 60 * 1000).unref();
+import crypto from 'node:crypto';
+import { db } from '../db/database.js';
 
 export function rateLimiter({
   maxAttempts = 20,
   windowMs = 10 * 60 * 1000,
-  message = 'Terlalu banyak upaya akses dalam waktu singkat. Demi keamanan akun, silakan tunggu beberapa menit sebelum mencoba kembali.'
+  identityMaxAttempts = maxAttempts,
+  message = 'Terlalu banyak percobaan. Tunggu beberapa menit sebelum mencoba lagi.'
 } = {}) {
-  return (req, res, next) => {
-    const clientIp = req.ip || req.socket?.remoteAddress || '127.0.0.1';
-    const now = Date.now();
-
-    if (!ipRequestHistory.has(clientIp)) {
-      ipRequestHistory.set(clientIp, []);
+  return async (req, res, next) => {
+    const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+    const identity = typeof req.body?.nisn === 'string'
+      ? req.body.nisn.trim()
+      : typeof req.body?.email === 'string'
+        ? req.body.email.trim().toLowerCase()
+        : '';
+    const ipKey = `auth:ip:${crypto.createHash('sha256').update(ip).digest('hex')}`;
+    const keys = [{ key: ipKey, limit: maxAttempts }];
+    if (identity) {
+      const identityHash = crypto.createHash('sha256').update(identity).digest('hex');
+      keys.push({ key: `auth:identity:${identityHash}`, limit: identityMaxAttempts });
     }
 
-    const clientHistory = ipRequestHistory.get(clientIp).filter(timestamp => now - timestamp < windowMs);
-    ipRequestHistory.set(clientIp, clientHistory);
-
-    if (clientHistory.length >= maxAttempts) {
-      return res.status(429).json({
-        error: message,
-        retryAfterMinutes: Math.ceil(windowMs / 60000)
-      });
+    try {
+      let retryAt = 0;
+      let blocked = false;
+      for (const item of keys) {
+        const result = await db.consumeRateLimit(item.key, item.limit, windowMs);
+        if (!result.allowed) {
+          blocked = true;
+          retryAt = Math.max(retryAt, result.retryAt);
+        }
+      }
+      if (blocked) {
+        return res.status(429).json({
+          error: message,
+          retryAfterMinutes: Math.max(1, Math.ceil((retryAt - Date.now()) / 60000))
+        });
+      }
+      next();
+    } catch (error) {
+      console.error('Rate limit store error:', error.message);
+      return res.status(503).json({ error: 'Layanan autentikasi sedang sibuk. Silakan coba lagi sebentar.' });
     }
-
-    clientHistory.push(now);
-    next();
   };
 }

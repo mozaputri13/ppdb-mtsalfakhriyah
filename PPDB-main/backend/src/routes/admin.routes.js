@@ -1,6 +1,7 @@
 import express from 'express';
 import { db } from '../db/database.js';
-import { authenticate, requireRole } from '../middleware/auth.js';
+import { authenticate, csrfProtection, requireRole } from '../middleware/auth.js';
+import { usingPostgres } from '../db/database.js';
 
 const router = express.Router();
 
@@ -18,10 +19,9 @@ const csvCell = (value) => {
   return `"${text.replace(/"/g, '""')}"`;
 };
 
-function transitionRegistration(id, nextStatus, req, allowedStatuses, action, details, revisionNote = null) {
-  db.exec('BEGIN IMMEDIATE');
-  try {
-    const current = db.prepare('SELECT status FROM registrations WHERE id = ?').get(id);
+async function transitionRegistration(id, nextStatus, req, allowedStatuses, action, details, revisionNote = null) {
+  await db.transaction(async (tx) => {
+    const current = await tx.prepare('SELECT status FROM registrations WHERE id = ?').get(id);
     if (!current) {
       const error = new Error('Pendaftar tidak ditemukan.');
       error.statusCode = 404;
@@ -33,36 +33,32 @@ function transitionRegistration(id, nextStatus, req, allowedStatuses, action, de
       throw error;
     }
 
-    db.prepare(`
+    await tx.prepare(`
       UPDATE registrations
       SET status = ?, verified_by = ?, verified_at = CURRENT_TIMESTAMP,
           revisi_notes = COALESCE(?, revisi_notes), updated_at = CURRENT_TIMESTAMP
       WHERE id = ? AND status = ?
     `).run(nextStatus, req.user.id, revisionNote, id, current.status);
-    db.prepare(`
+    await tx.prepare(`
       INSERT INTO audit_logs (user_id, action, target_id, details, ip_address)
       VALUES (?, ?, ?, ?, ?)
-    `).run(req.user.id, action, id, details, req.ip);
-    db.exec('COMMIT');
-  } catch (err) {
-    db.exec('ROLLBACK');
-    throw err;
-  }
+    `).run(req.user.id, action, id, details, req.ip || null);
+  });
 }
 
-router.use(authenticate);
+router.use(authenticate, csrfProtection);
 router.use(requireRole('admin'));
 
 // GET /api/admin/metrics
-router.get('/metrics', (req, res) => {
+router.get('/metrics', async (req, res) => {
   try {
-    const total = db.prepare('SELECT COUNT(*) as c FROM registrations').get().c;
-    const underReview = db.prepare("SELECT COUNT(*) as c FROM registrations WHERE status IN ('Under Review', 'Submitted')").get().c;
-    const needsRevision = db.prepare("SELECT COUNT(*) as c FROM registrations WHERE status = 'Needs Revision'").get().c;
-    const verified = db.prepare("SELECT COUNT(*) as c FROM registrations WHERE status = 'Verified'").get().c;
-    const accepted = db.prepare("SELECT COUNT(*) as c FROM registrations WHERE status = 'Accepted'").get().c;
+    const total = Number((await db.prepare('SELECT COUNT(*) as c FROM registrations').get()).c);
+    const underReview = Number((await db.prepare("SELECT COUNT(*) as c FROM registrations WHERE status IN ('Under Review', 'Submitted')").get()).c);
+    const needsRevision = Number((await db.prepare("SELECT COUNT(*) as c FROM registrations WHERE status = 'Needs Revision'").get()).c);
+    const verified = Number((await db.prepare("SELECT COUNT(*) as c FROM registrations WHERE status = 'Verified'").get()).c);
+    const accepted = Number((await db.prepare("SELECT COUNT(*) as c FROM registrations WHERE status = 'Accepted'").get()).c);
 
-    const settings = db.prepare('SELECT * FROM ppdb_settings WHERE id = 1').get() || {};
+    const settings = await db.prepare('SELECT * FROM ppdb_settings WHERE id = 1').get() || {};
 
     res.json({
       metrics: {
@@ -71,8 +67,8 @@ router.get('/metrics', (req, res) => {
         needsRevision,
         verified,
         accepted,
-        quotaTotal: settings.quota_total || 216,
-        isAnnouncementPublished: settings.is_announcement_published === 1
+        quotaTotal: Number(settings.quota_total || 0),
+        isAnnouncementPublished: settings.is_announcement_published === true || settings.is_announcement_published === 1
       }
     });
   } catch (err) {
@@ -82,7 +78,7 @@ router.get('/metrics', (req, res) => {
 });
 
 // GET /api/admin/applicants (Tabel Master Pendaftar)
-router.get('/applicants', (req, res) => {
+router.get('/applicants', async (req, res) => {
   try {
     const { search, status, jalur } = req.query;
 
@@ -90,7 +86,7 @@ router.get('/applicants', (req, res) => {
       SELECT 
         r.id, r.jalur, r.status, r.revisi_notes, r.submitted_at,
         u.nisn, u.email,
-        sp.nama_lengkap as nama, sp.jenis_kelamin as jenisKelamin,
+        sp.nama_lengkap as nama, sp.jenis_kelamin as "jenisKelamin",
         so.nama_sekolah as sekolahAsal, so.nilai_rata_rata as nilaiRataRata
       FROM registrations r
       JOIN users u ON r.user_id = u.id
@@ -102,7 +98,7 @@ router.get('/applicants', (req, res) => {
     const params = [];
 
     if (search) {
-      query += ` AND (sp.nama_lengkap LIKE ? OR u.nisn LIKE ? OR r.id LIKE ? OR so.nama_sekolah LIKE ?)`;
+      query += ` AND (LOWER(sp.nama_lengkap) LIKE LOWER(?) OR u.nisn LIKE ? OR LOWER(r.id) LIKE LOWER(?) OR LOWER(so.nama_sekolah) LIKE LOWER(?))`;
       const term = `%${search}%`;
       params.push(term, term, term, term);
     }
@@ -119,7 +115,7 @@ router.get('/applicants', (req, res) => {
 
     query += ` ORDER BY so.nilai_rata_rata DESC, r.created_at DESC`;
 
-    const applicants = db.prepare(query).all(...params);
+    const applicants = await db.prepare(query).all(...params);
     res.json({ applicants });
   } catch (err) {
     console.error('Applicants query error:', err);
@@ -128,9 +124,9 @@ router.get('/applicants', (req, res) => {
 });
 
 // GET /api/admin/applicants/:id (Detail Lengkap untuk Verifikasi)
-router.get('/applicants/:id', (req, res) => {
+router.get('/applicants/:id', async (req, res) => {
   try {
-    const reg = db.prepare(`
+    const reg = await db.prepare(`
       SELECT r.*, u.nisn, u.email
       FROM registrations r
       JOIN users u ON r.user_id = u.id
@@ -141,15 +137,20 @@ router.get('/applicants/:id', (req, res) => {
       return res.status(404).json({ error: 'Pendaftar tidak ditemukan.' });
     }
 
-    const studentProfile = db.prepare('SELECT * FROM student_profiles WHERE registration_id = ?').get(reg.id) || {};
-    const parentProfile = db.prepare('SELECT * FROM parent_profiles WHERE registration_id = ?').get(reg.id) || {};
-    const schoolOrigin = db.prepare('SELECT * FROM school_origins WHERE registration_id = ?').get(reg.id) || {};
-    const documents = db.prepare('SELECT id, document_type, file_name, file_size, mime_type, is_verified, created_at FROM uploaded_documents WHERE registration_id = ?').all(reg.id);
+    const [studentProfileResult, parentProfileResult, schoolOriginResult, documents] = await Promise.all([
+      db.prepare('SELECT * FROM student_profiles WHERE registration_id = ?').get(reg.id),
+      db.prepare('SELECT * FROM parent_profiles WHERE registration_id = ?').get(reg.id),
+      db.prepare('SELECT * FROM school_origins WHERE registration_id = ?').get(reg.id),
+      db.prepare('SELECT id, document_type, file_name, file_size, mime_type, is_verified, created_at FROM uploaded_documents WHERE registration_id = ?').all(reg.id)
+    ]);
+    const studentProfile = studentProfileResult || {};
+    const parentProfile = parentProfileResult || {};
+    const schoolOrigin = schoolOriginResult || {};
 
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO audit_logs (user_id, action, target_id, details, ip_address)
       VALUES (?, 'VIEW_APPLICANT_DETAILS', ?, 'Admin membuka detail pendaftar', ?)
-    `).run(req.user.id, reg.id, req.ip);
+    `).run(req.user.id, reg.id, req.ip || null);
 
     const docMap = { kk: null, akta: null, pasfoto: null, skl: null };
     for (const d of documents) {
@@ -158,7 +159,7 @@ router.get('/applicants/:id', (req, res) => {
         name: d.file_name,
         size: d.file_size > 1024 * 1024 ? `${(d.file_size / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(d.file_size / 1024)} KB`,
         uploaded: true,
-        isVerified: d.is_verified === 1
+        isVerified: d.is_verified === true || d.is_verified === 1
       };
     }
 
@@ -184,9 +185,9 @@ router.get('/applicants/:id', (req, res) => {
 });
 
 // PUT /api/admin/applicants/:id/verify (Setujui Berkas)
-router.put('/applicants/:id/verify', (req, res) => {
+router.put('/applicants/:id/verify', async (req, res) => {
   try {
-    transitionRegistration(req.params.id, 'Verified', req, ['Submitted', 'Under Review'], 'VERIFY_APPLICANT', 'Berkas disetujui oleh verifikator');
+    await transitionRegistration(req.params.id, 'Verified', req, ['Submitted', 'Under Review'], 'VERIFY_APPLICANT', 'Berkas disetujui oleh verifikator');
 
     res.json({ message: `Pendaftaran ${req.params.id} berhasil diverifikasi.`, status: 'Verified' });
   } catch (err) {
@@ -196,7 +197,7 @@ router.put('/applicants/:id/verify', (req, res) => {
 });
 
 // PUT /api/admin/applicants/:id/revision (Minta Perbaikan / Revisi Berkas)
-router.put('/applicants/:id/revision', (req, res) => {
+router.put('/applicants/:id/revision', async (req, res) => {
   try {
     const { note } = req.body;
     if (typeof note !== 'string' || !note.trim()) {
@@ -204,7 +205,7 @@ router.put('/applicants/:id/revision', (req, res) => {
     }
 
     if (note.length > 1000) return res.status(400).json({ error: 'Catatan revisi maksimal 1000 karakter.' });
-    transitionRegistration(req.params.id, 'Needs Revision', req, ['Submitted', 'Under Review'], 'REQUEST_REVISION', 'Panitia meminta perbaikan berkas', note.trim());
+    await transitionRegistration(req.params.id, 'Needs Revision', req, ['Submitted', 'Under Review'], 'REQUEST_REVISION', 'Panitia meminta perbaikan berkas', note.trim());
 
     res.json({ message: `Instruksi perbaikan berkas dikirim ke pendaftar ${req.params.id}.`, status: 'Needs Revision' });
   } catch (err) {
@@ -214,9 +215,9 @@ router.put('/applicants/:id/revision', (req, res) => {
 });
 
 // PUT /api/admin/applicants/:id/reject (Tolak Pendaftaran)
-router.put('/applicants/:id/reject', (req, res) => {
+router.put('/applicants/:id/reject', async (req, res) => {
   try {
-    transitionRegistration(req.params.id, 'Not Accepted', req, ['Submitted', 'Under Review', 'Verified'], 'REJECT_APPLICANT', 'Pendaftaran ditolak oleh panitia');
+    await transitionRegistration(req.params.id, 'Not Accepted', req, ['Submitted', 'Under Review', 'Verified'], 'REJECT_APPLICANT', 'Pendaftaran ditolak oleh panitia');
 
     res.json({ message: `Pendaftaran ${req.params.id} ditolak.`, status: 'Not Accepted' });
   } catch (err) {
@@ -226,14 +227,14 @@ router.put('/applicants/:id/reject', (req, res) => {
 });
 
 // PUT /api/admin/selection/:id (Tetapkan Kelulusan)
-router.put('/selection/:id', (req, res) => {
+router.put('/selection/:id', async (req, res) => {
   try {
     const { decision } = req.body;
     if (!['Accepted', 'Not Accepted'].includes(decision)) {
       return res.status(400).json({ error: 'Keputusan harus "Accepted" atau "Not Accepted".' });
     }
 
-    transitionRegistration(req.params.id, decision, req, ['Verified'], 'SET_SELECTION_DECISION', `Panitia menetapkan hasil seleksi: ${decision}`);
+    await transitionRegistration(req.params.id, decision, req, ['Verified'], 'SET_SELECTION_DECISION', `Panitia menetapkan hasil seleksi: ${decision}`);
 
     res.json({ message: `Keputusan seleksi ${req.params.id} ditetapkan: ${decision}.`, status: decision });
   } catch (err) {
@@ -243,22 +244,22 @@ router.put('/selection/:id', (req, res) => {
 });
 
 // POST /api/admin/announcement/publish (Toggle Publikasi Pengumuman)
-router.post('/announcement/publish', (req, res) => {
+router.post('/announcement/publish', async (req, res) => {
   try {
-    const current = db.prepare('SELECT is_announcement_published FROM ppdb_settings WHERE id = 1').get();
+    const current = await db.prepare('SELECT is_announcement_published FROM ppdb_settings WHERE id = 1').get();
     if (!current) return res.status(503).json({ error: 'Pengaturan PPDB belum diinisialisasi.' });
-    const nextVal = current && current.is_announcement_published === 1 ? 0 : 1;
+    const nextVal = !(current.is_announcement_published === true || current.is_announcement_published === 1);
 
-    db.prepare('UPDATE ppdb_settings SET is_announcement_published = ? WHERE id = 1').run(nextVal);
+    await db.prepare('UPDATE ppdb_settings SET is_announcement_published = ? WHERE id = 1').run(usingPostgres ? nextVal : Number(nextVal));
 
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO audit_logs (user_id, action, details, ip_address)
       VALUES (?, 'TOGGLE_ANNOUNCEMENT_PUBLISH', ?, ?)
-    `).run(req.user.id, nextVal === 1 ? 'Pengumuman DITERBITKAN' : 'Pengumuman ditarik ke DRAFT', req.ip);
+    `).run(req.user.id, nextVal ? 'Pengumuman DITERBITKAN' : 'Pengumuman ditarik ke DRAFT', req.ip || null);
 
     res.json({
-      message: nextVal === 1 ? 'Pengumuman resmi berhasil diterbitkan ke seluruh calon siswa.' : 'Pengumuman ditarik kembali ke DRAFT.',
-      isAnnouncementPublished: nextVal === 1
+      message: nextVal ? 'Pengumuman resmi berhasil diterbitkan ke seluruh calon siswa.' : 'Pengumuman ditarik kembali ke DRAFT.',
+      isAnnouncementPublished: nextVal
     });
   } catch (err) {
     console.error('Toggle announcement error:', err);
@@ -267,15 +268,15 @@ router.post('/announcement/publish', (req, res) => {
 });
 
 // GET /api/admin/reports/summary (Demografi)
-router.get('/reports/summary', (req, res) => {
+router.get('/reports/summary', async (req, res) => {
   try {
-    const jalurCounts = db.prepare(`
+    const jalurCounts = await db.prepare(`
       SELECT jalur, COUNT(*) as count
       FROM registrations
       GROUP BY jalur
     `).all();
 
-    const genderCounts = db.prepare(`
+    const genderCounts = await db.prepare(`
       SELECT sp.jenis_kelamin as gender, COUNT(*) as count
       FROM registrations r
       JOIN student_profiles sp ON r.id = sp.registration_id
@@ -293,14 +294,14 @@ router.get('/reports/summary', (req, res) => {
 });
 
 // GET /api/admin/reports/export-csv
-router.get('/reports/export-csv', (req, res) => {
+router.get('/reports/export-csv', async (req, res) => {
   try {
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO audit_logs (user_id, action, details, ip_address)
       VALUES (?, 'EXPORT_APPLICANTS_CSV', 'Admin mengekspor rekap data pendaftar', ?)
-    `).run(req.user.id, req.ip);
+    `).run(req.user.id, req.ip || null);
 
-    const rows = db.prepare(`
+    const rows = await db.prepare(`
       SELECT 
         r.id as no_pendaftaran,
         u.nisn,
@@ -331,7 +332,7 @@ router.get('/reports/export-csv', (req, res) => {
     }
 
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="Rekap_Pendaftar_PPDB_2026.csv"');
+    res.setHeader('Content-Disposition', 'attachment; filename="Rekap_Pendaftar_PPDB.csv"');
     res.send(csv);
   } catch (err) {
     console.error('Export CSV error:', err);
@@ -340,11 +341,14 @@ router.get('/reports/export-csv', (req, res) => {
 });
 
 // GET /api/admin/reports/official-decree (Data SK & Rekapitulasi Kelulusan Resmi)
-router.get('/reports/official-decree', (req, res) => {
+router.get('/reports/official-decree', async (req, res) => {
   try {
-    const settings = db.prepare('SELECT * FROM ppdb_settings WHERE id = 1').get() || {};
+    const settings = await db.prepare('SELECT * FROM ppdb_settings WHERE id = 1').get();
+    if (!settings || !settings.school_name || !settings.academic_year || !settings.decree_number || !settings.headmaster_name || !settings.committee_head_name) {
+      return res.status(503).json({ error: 'Identitas sekolah dan pejabat penandatangan laporan belum dikonfigurasi.' });
+    }
 
-    const acceptedList = db.prepare(`
+    const acceptedList = await db.prepare(`
       SELECT 
         r.id as no_pendaftaran,
         u.nisn,
@@ -362,18 +366,21 @@ router.get('/reports/official-decree', (req, res) => {
     `).all();
 
     const stats = {
-      totalQuota: settings.quota_total || 216,
+      totalQuota: Number(settings.quota_total || 0),
       totalAccepted: acceptedList.length,
-      skNumber: '421.3 / 088 / PAN-PPDB / SMPN1 / 2026',
-      academicYear: '2026 / 2027',
-      schoolName: 'SMP NEGERI 1 HARAPAN',
+      skNumber: settings.decree_number,
+      academicYear: settings.academic_year,
+      schoolName: settings.school_name,
+      schoolAddress: settings.school_address,
+      schoolPhone: settings.school_phone,
+      decreeCity: settings.decree_city,
       headmaster: {
-        name: 'Drs. H. Ahmad Dahlan, M.Pd',
-        nip: '19720514 199803 1 002'
+        name: settings.headmaster_name,
+        nip: settings.headmaster_nip
       },
       committeeHead: {
-        name: 'Hj. Siti Rahmawati, S.Pd',
-        nip: '19800812 200501 2 004'
+        name: settings.committee_head_name,
+        nip: settings.committee_head_nip
       },
       acceptedStudents: acceptedList
     };
@@ -386,14 +393,20 @@ router.get('/reports/official-decree', (req, res) => {
 });
 
 // GET /api/admin/reports/export-pdf (Halaman Resmi Siap Cetak / Save to PDF)
-router.get('/reports/export-pdf', (req, res) => {
+router.get('/reports/export-pdf', async (req, res) => {
   try {
-    db.prepare(`
+    const settings = await db.prepare('SELECT * FROM ppdb_settings WHERE id = 1').get();
+    if (!settings || !settings.school_name || !settings.academic_year || !settings.school_address || !settings.decree_number
+      || !settings.headmaster_name || !settings.committee_head_name) {
+      return res.status(503).json({ error: 'Identitas sekolah dan pejabat penandatangan laporan belum dikonfigurasi.' });
+    }
+
+    await db.prepare(`
       INSERT INTO audit_logs (user_id, action, details, ip_address)
       VALUES (?, 'VIEW_ACCEPTED_REPORT', 'Admin membuka laporan hasil seleksi', ?)
-    `).run(req.user.id, req.ip);
+    `).run(req.user.id, req.ip || null);
 
-    const accepted = db.prepare(`
+    const accepted = await db.prepare(`
       SELECT 
         r.id as no_pendaftaran,
         u.nisn,
@@ -429,7 +442,7 @@ router.get('/reports/export-pdf', (req, res) => {
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Laporan Rekapitulasi Kelulusan PPDB 2026 - SMP Negeri 1 Harapan</title>
+  <title>Laporan Rekapitulasi Kelulusan PPDB ${escapeHtml(settings.academic_year)} - ${escapeHtml(settings.school_name)}</title>
   <style>
     @page {
       size: A4 portrait;
@@ -538,20 +551,18 @@ router.get('/reports/export-pdf', (req, res) => {
 
   <div class="header-kop">
     <div class="kop-text">
-      <h4>PEMERINTAH PROVINSI / KEMENTERIAN AGAMA</h4>
-      <h3>DINAS PENDIDIKAN DAN KEBUDAYAAN</h3>
-      <h2>SMP NEGERI 1 HARAPAN</h2>
-      <p>Jl. Pendidikan Mandiri No. 45, Telp: (021) 8876543 | Laman: ppdb.smpn1harapan.sch.id</p>
+      <h2>${escapeHtml(settings.school_name)}</h2>
+      <p>${escapeHtml(settings.school_address)}${settings.school_phone ? ` | ${escapeHtml(settings.school_phone)}` : ''}</p>
     </div>
   </div>
 
   <div class="document-title">
     <h3>SURAT KEPUTUSAN PENETAPAN KELULUSAN PPDB</h3>
-    <p>NOMOR: 421.3 / 088 / PAN-PPDB / SMPN1 / 2026</p>
+    <p>NOMOR: ${escapeHtml(settings.decree_number)}</p>
   </div>
 
   <div class="meta-box">
-    <p>Berdasarkan hasil verifikasi berkas administrasi dan pemeringkatan nilai seleksi Penerimaan Peserta Didik Baru (PPDB) Tahun Ajaran 2026/2027, Panitia menetapkan nama-nama calon peserta didik di bawah ini dinyatakan <strong>DITERIMA</strong>:</p>
+    <p>Berdasarkan hasil verifikasi berkas administrasi dan pemeringkatan nilai seleksi Penerimaan Peserta Didik Baru (PPDB) Tahun Ajaran ${escapeHtml(settings.academic_year)}, Panitia menetapkan nama-nama calon peserta didik di bawah ini dinyatakan <strong>DITERIMA</strong>:</p>
   </div>
 
   <table>
@@ -574,16 +585,16 @@ router.get('/reports/export-pdf', (req, res) => {
 
   <div class="signatures">
     <div class="sig-box">
-      <p>Mengetahui,<br>Kepala SMP Negeri 1 Harapan</p>
+      <p>Mengetahui,<br>Kepala ${escapeHtml(settings.school_name)}</p>
       <div class="sig-space"></div>
-      <p class="sig-name">Drs. H. Ahmad Dahlan, M.Pd</p>
-      <p>NIP. 19720514 199803 1 002</p>
+      <p class="sig-name">${escapeHtml(settings.headmaster_name)}</p>
+      ${settings.headmaster_nip ? `<p>NIP. ${escapeHtml(settings.headmaster_nip)}</p>` : ''}
     </div>
     <div class="sig-box">
-      <p>Ditetapkan di: Harapan Jaya<br>Pada Tanggal: ${dateStr}<br>Ketua Panitia PPDB</p>
+      <p>Ditetapkan di: ${escapeHtml(settings.decree_city || '')}<br>Pada Tanggal: ${dateStr}<br>Ketua Panitia PPDB</p>
       <div class="sig-space"></div>
-      <p class="sig-name">Hj. Siti Rahmawati, S.Pd</p>
-      <p>NIP. 19800812 200501 2 004</p>
+      <p class="sig-name">${escapeHtml(settings.committee_head_name)}</p>
+      ${settings.committee_head_nip ? `<p>NIP. ${escapeHtml(settings.committee_head_nip)}</p>` : ''}
     </div>
   </div>
 </body>

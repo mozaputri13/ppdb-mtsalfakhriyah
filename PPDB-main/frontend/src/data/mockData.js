@@ -5,23 +5,23 @@
 // =========================================================================
 
 export const SCHOOL_INFO = {
-  name: 'MTs / SMP Negeri 1 Harapan Bangsa',
-  academicYear: '2026/2027',
-  address: 'Jl. Pendidikan No. 45, Harapan Jaya, Kota Mandiri',
-  phone: '(021) 555-0199',
-  email: 'ppdb@smpn1harapan.sch.id',
+  name: 'MTs Al-Fakhiriyah Pasirpulus Jampangkulon',
+  academicYear: 'Belum ditetapkan',
+  address: 'Belum diatur',
+  phone: 'Belum diatur',
+  email: 'Belum diatur',
   registrationSchedule: {
-    start: '1 Mei 2026',
-    end: '30 Juni 2026',
-    verificationEnd: '2 Juli 2026',
-    announcementDate: '5 Juli 2026',
-    reRegistration: '6 – 10 Juli 2026'
+    start: 'Belum ditetapkan',
+    end: 'Belum ditetapkan',
+    verificationEnd: 'Belum ditetapkan',
+    announcementDate: 'Belum ditetapkan',
+    reRegistration: 'Belum ditetapkan'
   },
   quota: {
-    total: 216,
-    reguler: 130,
-    prestasi: 50,
-    afirmasi: 36
+    total: null,
+    reguler: null,
+    prestasi: null,
+    afirmasi: null
   },
   requiredDocuments: [
     { id: 'kk', name: 'Kartu Keluarga (KK)', maxMb: 2, formats: ['PDF', 'JPG', 'PNG'], mandatory: true },

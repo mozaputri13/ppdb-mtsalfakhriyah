@@ -14,6 +14,7 @@ import {
 export default function RegistrationForm() {
   const { currentUser, submitRegistration } = useApp();
   const [currentStep, setCurrentStep] = useState(1);
+  const currentYear = new Date().getFullYear();
 
   // Form State
   const [formData, setFormData] = useState({
@@ -409,9 +410,9 @@ export default function RegistrationForm() {
               <div className="form-group">
                 <label className="form-label">Tahun Lulus <span className="req">*</span></label>
                 <select name="tahunLulus" className="form-select" value={formData.tahunLulus} onChange={handleChange}>
-                  <option value="2026">2026 (Lulusan Baru)</option>
-                  <option value="2025">2025</option>
-                  <option value="2024">2024</option>
+                  {[currentYear + 1, currentYear, currentYear - 1, currentYear - 2].map((year) => (
+                    <option key={year} value={String(year)}>{year}{year === currentYear ? ' (Lulusan Tahun Ini)' : ''}</option>
+                  ))}
                 </select>
               </div>
 

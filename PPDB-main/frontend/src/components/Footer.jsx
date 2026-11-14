@@ -1,8 +1,9 @@
 import React from 'react';
-import { SCHOOL_INFO } from '../data/mockData';
-import { GraduationCap, Phone, Mail, MapPin, ShieldCheck, Clock, Award } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { GraduationCap, Phone, Mail, MapPin, ShieldCheck, Clock } from 'lucide-react';
 
 export default function Footer() {
+  const { schoolInfo: SCHOOL_INFO } = useApp();
   return (
     <footer style={{ backgroundColor: '#0f172a', color: '#f8fafc', borderTop: '1px solid #1e293b', marginTop: '60px', padding: '56px 0 28px' }}>
       <div className="container">
@@ -19,12 +20,9 @@ export default function Footer() {
               </div>
             </div>
             <p style={{ fontSize: '13.5px', color: '#94a3b8', lineHeight: 1.65, marginBottom: '16px' }}>
-              Sistem Informasi Penerimaan Peserta Didik Baru (PPDB) daring resmi {SCHOOL_INFO.name}.
-              Transparan, akuntabel, dan bebas biaya untuk seluruh calon peserta didik.
+              Sistem Informasi Penerimaan Peserta Didik Baru (PPDB) daring {SCHOOL_INFO.name}.
+              Informasi pendaftaran akan ditampilkan setelah ditetapkan oleh panitia sekolah.
             </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#4ade80' }}>
-              <Award size={16} /> <span>Terakreditasi A (Unggul) • Badan Akreditasi Nasional</span>
-            </div>
           </div>
 
           {/* Col 2: Contact */}
@@ -39,11 +37,11 @@ export default function Footer() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Phone size={18} style={{ color: '#22c55e', flexShrink: 0 }} />
-                <span>{SCHOOL_INFO.phone} (Hotline Resmi)</span>
+                <span>{SCHOOL_INFO.phone}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Clock size={18} style={{ color: '#22c55e', flexShrink: 0 }} />
-                <span>Senin – Sabtu, 08.00 – 15.00 WIB</span>
+                <span>Jam layanan belum diatur</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Mail size={18} style={{ color: '#22c55e', flexShrink: 0 }} />
@@ -59,10 +57,10 @@ export default function Footer() {
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13.5px', color: '#94a3b8' }}>
               <li><span>Tahun Ajaran:</span> <strong style={{ color: '#ffffff' }}>{SCHOOL_INFO.academicYear}</strong></li>
-              <li><span>Daya Tampung:</span> <strong style={{ color: '#4ade80' }}>{SCHOOL_INFO.quota.total} Peserta Didik</strong></li>
+              <li><span>Daya Tampung:</span> <strong style={{ color: '#4ade80' }}>{SCHOOL_INFO.quota.total ?? 'Belum ditetapkan'}</strong></li>
               <li><span>Pengumuman Kelulusan:</span> <strong style={{ color: '#ffffff' }}>{SCHOOL_INFO.registrationSchedule.announcementDate}</strong></li>
               <li style={{ borderTop: '1px solid #1e293b', paddingTop: '10px', display: 'flex', alignItems: 'center', gap: '8px', color: '#cbd5e1' }}>
-                <ShieldCheck size={16} style={{ color: '#38bdf8' }} /> Dilindungi Undang-Undang Privasi Data (UU PDP)
+                <ShieldCheck size={16} style={{ color: '#38bdf8' }} /> Dokumen pendaftar disimpan secara privat
               </li>
             </ul>
           </div>
@@ -70,13 +68,10 @@ export default function Footer() {
 
         {/* Bottom copyright */}
         <div style={{ borderTop: '1px solid #1e293b', paddingTop: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', fontSize: '12.5px', color: '#64748b' }}>
-          <div>
-            © 2026 {SCHOOL_INFO.name}. Hak Cipta Dilindungi Undang-Undang.
-          </div>
+          <div>© {new Date().getFullYear()} {SCHOOL_INFO.name}.</div>
           <div style={{ display: 'flex', gap: '16px' }}>
-            <span>Portal Resmi PPDB Terpadu</span>
+            <span>Portal PPDB MTs</span>
             <span>•</span>
-            <span>Kementerian Agama & Dinas Pendidikan</span>
           </div>
         </div>
       </div>

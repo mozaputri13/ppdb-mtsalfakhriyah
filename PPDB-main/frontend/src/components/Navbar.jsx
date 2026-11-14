@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { SCHOOL_INFO } from '../data/mockData';
-import { GraduationCap, Menu, X, LogOut } from 'lucide-react';
+import { Menu, X, LogOut } from 'lucide-react';
 
 export default function Navbar() {
-  const { currentPage, navigateTo, currentUser, logout } = useApp();
+  const { currentPage, navigateTo, currentUser, logout, schoolInfo: SCHOOL_INFO } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleNav = (page, param = null) => {
@@ -31,21 +30,13 @@ export default function Navbar() {
           onClick={() => handleNav('home')}
           style={{ display: 'flex', alignItems: 'center', gap: '14px', cursor: 'pointer' }}
         >
-          <div
-            style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, #15803d 0%, #166534 100%)',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 4px 12px rgba(21, 128, 61, 0.28)'
-            }}
-          >
-            <GraduationCap size={26} />
-          </div>
+          <img
+            src="/images/mts-al-fakhiriyah-logo.png"
+            alt="Logo MTs Al-Fakhiriyah Pasirpulus Jampangkulon"
+            width="48"
+            height="48"
+            style={{ width: '48px', height: '48px', objectFit: 'contain', flexShrink: 0 }}
+          />
           <div>
             <div style={{ fontWeight: 800, fontSize: '18px', color: '#0f172a', lineHeight: 1.1, letterSpacing: '-0.01em' }}>
               PPDB <span style={{ color: 'var(--primary)' }}>Online</span>

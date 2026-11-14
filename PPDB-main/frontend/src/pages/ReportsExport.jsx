@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 export default function ReportsExport() {
-  const { applicants, showToast, isBackendConnected } = useApp();
+  const { applicants, showToast } = useApp();
   const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [showPdfModal, setShowPdfModal] = useState(false);
   const [decreeData, setDecreeData] = useState(null);
@@ -49,26 +49,21 @@ export default function ReportsExport() {
 
   const handleOpenPdfModal = async () => {
     try {
-      if (isBackendConnected) {
-        const data = await api.getOfficialDecree();
-        setDecreeData(data);
-      }
+      const data = await api.getOfficialDecree();
+      setDecreeData(data);
     } catch (e) {
-      console.warn('Could not load decree from server, using local:', e);
+      showToast(e.message || 'Identitas resmi sekolah belum dikonfigurasi.', 'error');
+      return;
     }
     setShowPdfModal(true);
   };
 
   const handlePrintOfficialPdf = async () => {
-    if (isBackendConnected) {
-      try {
-        await api.openPdfReport();
-      } catch (err) {
-        showToast(err.message || 'Gagal membuka laporan resmi.', 'error');
-        return;
-      }
-    } else {
-      window.print();
+    try {
+      await api.openPdfReport();
+    } catch (err) {
+      showToast(err.message || 'Gagal membuka laporan resmi.', 'error');
+      return;
     }
     showToast('Membuka pratinjau cetak Laporan Resmi PDF...', 'info');
   };
@@ -254,12 +249,12 @@ export default function ReportsExport() {
               {/* Kop Surat */}
               <div style={{ textAlign: 'center', borderBottom: '3px double #000', paddingBottom: '12px', marginBottom: '20px' }}>
                 <div style={{ fontSize: '13px', textTransform: 'uppercase', letterSpacing: '1px' }}>PEMERINTAH KABUPATEN / KEMENTERIAN AGAMA</div>
-                <div style={{ fontSize: '14px', fontWeight: 600, textTransform: 'uppercase' }}>DINAS PENDIDIKAN DAN KEBUDAYAAN</div>
+                <div style={{ fontSize: '14px', fontWeight: 600, textTransform: 'uppercase' }}>PANITIA PENERIMAAN PESERTA DIDIK BARU</div>
                 <div style={{ fontSize: '18px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px', marginTop: '2px' }}>
-                  {decreeData?.schoolName || 'SMP NEGERI 1 HARAPAN'}
+                  {decreeData?.schoolName || ''}
                 </div>
                 <div style={{ fontSize: '11px', color: '#475569', fontStyle: 'italic', marginTop: '4px' }}>
-                  Jl. Pendidikan Mandiri No. 45 | Telp: (021) 8876543 | Laman: ppdb.smpn1harapan.sch.id
+                  {[decreeData?.schoolAddress, decreeData?.schoolPhone].filter(Boolean).join(' | ')}
                 </div>
               </div>
 
@@ -269,13 +264,13 @@ export default function ReportsExport() {
                   SURAT KEPUTUSAN PENETAPAN HASIL SELEKSI PPDB
                 </div>
                 <div style={{ fontSize: '12px', marginTop: '4px' }}>
-                  NOMOR: {decreeData?.skNumber || '421.3 / 088 / PAN-PPDB / SMPN1 / 2026'}
+                  NOMOR: {decreeData?.skNumber || ''}
                 </div>
               </div>
 
               {/* Isi Ringkas */}
               <p style={{ fontSize: '12.5px', lineHeight: 1.6, textAlign: 'justify' }}>
-                Berdasarkan hasil sidang pleno panitia Penerimaan Peserta Didik Baru (PPDB) Tahun Ajaran {decreeData?.academicYear || '2026 / 2027'} terhadap verifikasi dokumen kependudukan dan pemeringkatan nilai ujian/prestasi, dengan ini Panitia memutuskan bahwa calon peserta didik berikut dinyatakan:
+                Berdasarkan hasil sidang pleno panitia Penerimaan Peserta Didik Baru (PPDB) Tahun Ajaran {decreeData?.academicYear || ''}, dengan ini Panitia memutuskan calon peserta didik berikut:
               </p>
 
               <div style={{ textAlign: 'center', margin: '14px 0', padding: '10px', background: '#ecfdf5', borderRadius: '6px', border: '1px dashed #10b981' }}>
@@ -324,15 +319,15 @@ export default function ReportsExport() {
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '40px', fontSize: '12px' }}>
                 <div style={{ textAlign: 'center', width: '220px' }}>
                   <div>Mengetahui,</div>
-                  <div>Kepala SMP Negeri 1 Harapan</div>
+                  <div>Kepala Madrasah</div>
                   <div style={{ height: '65px' }}></div>
                   <div style={{ fontWeight: 800, textDecoration: 'underline' }}>{decreeData?.headmaster?.name || 'Drs. H. Ahmad Dahlan, M.Pd'}</div>
                   <div style={{ fontSize: '11px', color: '#475569' }}>NIP. {decreeData?.headmaster?.nip || '19720514 199803 1 002'}</div>
                 </div>
 
                 <div style={{ textAlign: 'center', width: '220px' }}>
-                  <div>Ditetapkan di: Harapan Jaya</div>
-                  <div>Ketua Panitia PPDB 2026</div>
+                  <div>Ditetapkan di: {decreeData?.decreeCity || ''}</div>
+                  <div>Ketua Panitia PPDB</div>
                   <div style={{ height: '65px' }}></div>
                   <div style={{ fontWeight: 800, textDecoration: 'underline' }}>{decreeData?.committeeHead?.name || 'Hj. Siti Rahmawati, S.Pd'}</div>
                   <div style={{ fontSize: '11px', color: '#475569' }}>NIP. {decreeData?.committeeHead?.nip || '19800812 200501 2 004'}</div>

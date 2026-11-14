@@ -1,52 +1,33 @@
-# PPDB SOT — Sistem Informasi PPDB MTs/SMP
+# PPDB MTs Al-Fakhiriyah Pasirpulus Jampangkulon
 
-Folder ini berisi dokumen sumber kebenaran (Source of Truth/SOT), aturan agen, rencana implementasi, preview, dan prompt eksekusi untuk proyek Sistem Informasi Penerimaan Peserta Didik Baru (PPDB) berbasis web.
+Aplikasi PPDB berbasis React + Vite dan Express. Data production disimpan di Supabase PostgreSQL, sedangkan berkas pendaftar disimpan di bucket Supabase Storage privat. Proyek ini terpisah dari folder aplikasi lain di repository.
 
-## Isi folder
-- `docs/PRD.md` — kebutuhan produk dan ruang lingkup.
-- `docs/UI-GUIDELINE.md` — pedoman visual dan pengalaman pengguna.
-- `docs/IMPLEMENTATION_PLAN.md` — tahapan implementasi dan gerbang persetujuan.
-- `docs/WIREFRAME_SPEC.md` — spesifikasi inventaris wireframe (Fase 1).
-- `docs/BACKEND_ARCHITECTURE.md` — rencana arsitektur backend, skema data, & keamanan (Fase 3).
-- `docs/DEPLOYMENT_GUIDE.md` — panduan instalasi, deployment produksi (Nginx/PM2), backup, & pemulihan (Fase 5).
-- `docs/RELEASE_NOTES.md` — catatan rilis resmi v1.0.0, ringkasan fitur, hasil QA, & akun demo.
-- `AGENTS.md` — aturan kerja agen AI/developer.
-- `PROMPT_EXECUTION.md` — cara menjalankan prompt secara bertahap.
-- `preview/index.html` — preview visual statis awal.
-- `preview/wireframe.html` — wireframe interaktif lengkap (Fase 1).
-- `frontend/` — aplikasi front-end React + Vite dengan ErrorBoundary & tokens (Fase 2 & Fase 5).
-- `backend/` — server backend Express.js + SQLite native + JWT + Multer + RateLimiter (Fase 4 & Fase 5).
-- `prompts/` — prompt siap salin untuk tiap fase (Prompt 0 s/d Prompt 5).
+## Menjalankan di komputer lokal
 
-## Aturan penting
-1. Dokumen SOT utama hanya `PRD.md`, `UI-GUIDELINE.md`, dan `IMPLEMENTATION_PLAN.md`.
-2. Setiap fase wajib berhenti dan meminta persetujuan pengguna sebelum melanjutkan fase berikutnya.
-3. Jangan menambah fitur di luar PRD tanpa persetujuan.
-4. Fitur terhubung ke backend SQLite dan storage dokumen privat. Sistem masih memerlukan hardening sebelum digunakan dengan data PPDB sungguhan; lihat `docs/RELEASE_NOTES.md` dan `docs/DEPLOYMENT_GUIDE.md`.
-5. Jangan masukkan data kependudukan nyata sebelum hardening dan prosedur deployment production selesai.
+Gunakan Node.js 22.13 atau lebih baru.
 
-## Cara melihat & menjalankan aplikasi terintegrasi
-1. **Jalankan Server Backend (Terminal 1)**:
-   ```bash
-   cd backend
-   npm start
-   ```
-   Server backend akan aktif di `http://localhost:3001`.
-2. **Jalankan Front-End React + Vite (Terminal 2)**:
-   ```bash
-   cd frontend
-   npm run dev
-   ```
-   Buka peramban di `http://localhost:5173`.
-3. **Menjalankan Seluruh Pengujian Otomatis (UAT & Integration)**:
-   ```bash
-   cd backend
-   node test_uat_phase5.js      # 25 test case UAT & Hardening (Fase 5)
-   node test_integration.js     # 18 test case integrasi end-to-end (Fase 4)
-   ```
+```powershell
+npm install
+Copy-Item backend/.env.example backend/.env
+npm run dev
+```
 
-## Cara menggunakan dengan AI coding agent
-1. Berikan `README.md`, `AGENTS.md`, dan tiga dokumen SOT sebagai konteks.
-2. Jalankan prompt yang sesuai dari `prompts/` atau ikuti `PROMPT_EXECUTION.md`.
-3. Minta agen mengerjakan hanya fase yang sedang disetujui.
-4. Review hasil dan beri persetujuan eksplisit sebelum fase berikutnya.
+Frontend berjalan di `http://localhost:5173`; API berjalan di `http://localhost:3001`. Tanpa `DATABASE_URL`, backend memakai SQLite lokal. Untuk membuat akun demo lokal, isi `PPDB_DEMO_PASSWORD` di `backend/.env` dengan minimal 12 karakter lalu jalankan ulang server. Seeder tidak membuat akun admin.
+
+## Database Supabase
+
+1. Buat proyek Supabase untuk PPDB.
+2. Jalankan SQL pada `supabase/migrations/20261114000100_ppdb_schema.sql` satu kali melalui SQL Editor.
+3. Gunakan URI **transaction pooler** Supabase pada `DATABASE_URL` di deployment; jangan taruh URI atau service role key di frontend.
+4. Atur `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, dan `MFA_ENCRYPTION_KEY` di Vercel. Buat nilai acak terpisah untuk JWT dan MFA.
+5. Buat akun panitia dengan `PPDB_ADMIN_EMAIL`, `PPDB_ADMIN_PASSWORD`, dan `PPDB_ADMIN_NAME`, lalu jalankan `npm run create-admin --prefix backend` sekali dari lingkungan tepercaya yang sudah terhubung ke Supabase. Pindai URI OTP yang ditampilkan ke aplikasi autentikator; URI hanya ditampilkan satu kali.
+
+Jangan mengunggah data asli sampai akun admin, MFA, variabel rahasia, dan kebijakan privasi sekolah selesai diverifikasi.
+
+## Deploy Vercel
+
+Atur **Root Directory** project Vercel ke folder `PPDB-main`, biarkan opsi include files diaktifkan, lalu masukkan environment variables production/preview yang dibutuhkan. Konfigurasi build dan routing ada di `vercel.json`. Baca `docs/DEPLOYMENT_VERCEL.md` untuk daftar variabel dan langkah deploy.
+
+## Data sekolah
+
+Logo dan foto beranda berasal dari sekolah. Jadwal, kuota, alamat, kontak, biaya, dan identitas pejabat laporan resmi belum dianggap tersedia sampai diisi dengan data yang disahkan sekolah. Jangan memasukkan data contoh ke produksi.

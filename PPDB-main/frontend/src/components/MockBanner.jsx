@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { ShieldCheck, User, X, ChevronUp, Cpu } from 'lucide-react';
+import { X, ChevronUp, Cpu } from 'lucide-react';
 
 export default function MockBanner() {
   const {
     currentUser,
-    login,
+    navigateTo,
     logout,
     globalSimState,
     setGlobalSimState,
@@ -38,7 +38,7 @@ export default function MockBanner() {
           <span className="badge-dot" style={{ backgroundColor: '#4ade80' }}></span>
         </span>
         <span>
-          📢 <strong>PPDB Tahun Ajaran 2026/2027 Resmi Dibuka</strong> — Kuota 216 Siswa • Pendaftaran Daring 100% Bebas Biaya
+          📢 <strong>Mode pengembangan</strong> — Data dan jadwal resmi harus dikonfigurasi panitia sebelum publikasi.
         </span>
       </div>
 
@@ -113,7 +113,7 @@ export default function MockBanner() {
               <div style={{ color: '#94a3b8', fontSize: '11px', marginBottom: '2px' }}>Status Backend:</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: isBackendConnected ? '#4ade80' : '#facc15' }}>
                 <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: isBackendConnected ? '#4ade80' : '#facc15' }}></span>
-                {isBackendConnected ? 'Aktif (Express + SQLite Port 3001)' : 'Menghubungkan...'}
+                {isBackendConnected ? 'API aktif' : 'Menghubungkan...'}
               </div>
             </div>
 
@@ -148,46 +148,8 @@ export default function MockBanner() {
               <div style={{ color: '#94a3b8', fontSize: '11px', marginBottom: '6px' }}>Ganti Akun Cepat:</div>
               {!currentUser ? (
                 <div style={{ display: 'flex', gap: '6px' }}>
-                  <button
-                    onClick={() => login('student', { identifier: '0098765432', password: 'password123' })}
-                    style={{
-                      flex: 1,
-                      padding: '6px 8px',
-                      background: '#15803d',
-                      color: '#fff',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '4px'
-                    }}
-                  >
-                    <User size={12} /> Masuk Siswa
-                  </button>
-                  <button
-                    onClick={() => login('admin', { identifier: 'panitia.ppdb@smpn1harapan.sch.id', password: 'password123' })}
-                    style={{
-                      flex: 1,
-                      padding: '6px 8px',
-                      background: '#0284c7',
-                      color: '#fff',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '4px'
-                    }}
-                  >
-                    <ShieldCheck size={12} /> Masuk Admin
-                  </button>
+                  <button onClick={() => navigateTo('auth', 'siswa')} style={{ flex: 1, padding: '7px', borderRadius: '8px' }}>Halaman Siswa</button>
+                  <button onClick={() => navigateTo('auth', 'admin')} style={{ flex: 1, padding: '7px', borderRadius: '8px' }}>Halaman Panitia</button>
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#1e293b', padding: '6px 10px', borderRadius: '8px' }}>

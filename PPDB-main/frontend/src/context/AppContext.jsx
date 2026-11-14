@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { INITIAL_APPLICANTS, REGISTRATION_STATUSES } from '../data/mockData';
+import { INITIAL_APPLICANTS, REGISTRATION_STATUSES, SCHOOL_INFO } from '../data/mockData';
 import { api } from '../services/api';
 
 const AppContext = createContext();
@@ -26,6 +26,7 @@ export function AppProvider({ children }) {
 
   // Backend connection status
   const [isBackendConnected, setIsBackendConnected] = useState(false);
+  const [schoolInfo, setSchoolInfo] = useState(SCHOOL_INFO);
 
   // Toast feedback
   const [toast, setToast] = useState(null);
@@ -46,7 +47,20 @@ export function AppProvider({ children }) {
   // Sync data with backend on load
   const refreshBackendData = async () => {
     try {
-      await api.getPublicInfo();
+      const info = await api.getPublicInfo();
+      if (info?.school) {
+        setSchoolInfo((current) => ({
+          ...current,
+          ...info.school,
+          address: info.school.address || 'Belum diatur',
+          phone: info.school.phone || 'Belum diatur',
+          email: info.school.email || 'Belum diatur',
+          academicYear: info.school.academicYear || 'Belum ditetapkan',
+          registrationSchedule: Object.fromEntries(Object.entries({ ...current.registrationSchedule, ...(info.school.schedule || {}) })
+            .map(([key, value]) => [key, value || 'Belum ditetapkan'])),
+          quota: { ...current.quota, ...(info.school.quota || {}) }
+        }));
+      }
       setIsBackendConnected(true);
 
       const ann = await api.getPublicAnnouncement();
@@ -55,8 +69,7 @@ export function AppProvider({ children }) {
       }
 
       // If user is admin, fetch real applicants list
-      const token = sessionStorage.getItem('ppdb_token');
-      if (token && currentUser?.role === 'admin') {
+      if (currentUser?.role === 'admin') {
         const res = await api.getAdminApplicants();
         if (res && Array.isArray(res.applicants)) {
           // Normalize applicant format
@@ -74,7 +87,7 @@ export function AppProvider({ children }) {
           }));
           setApplicants(formatted);
         }
-      } else if (token && currentUser?.role === 'student') {
+      } else if (currentUser?.role === 'student') {
         const res = await api.getStudentRegistration();
         const reg = res?.registration;
         if (reg) {
@@ -114,22 +127,16 @@ export function AppProvider({ children }) {
   }, [currentUser]);
 
   useEffect(() => {
-    const token = sessionStorage.getItem('ppdb_token');
-    if (!token) return;
     api.getMe().then(({ user }) => {
       if (user) setCurrentUser(user);
-    }).catch(() => {
-      sessionStorage.removeItem('ppdb_token');
-      setCurrentUser(null);
-    });
+    }).catch(() => setCurrentUser(null));
   }, []);
 
   // Login handler
   const establishSession = (res, expectedRole) => {
-    if (!res?.token || res.user?.role !== expectedRole) {
+    if (!res?.user || res.user?.role !== expectedRole) {
       throw new Error('Respons autentikasi tidak valid. Silakan hubungi panitia.');
     }
-    sessionStorage.setItem('ppdb_token', res.token);
     setCurrentUser(res.user);
     setIsBackendConnected(true);
     navigateTo(expectedRole === 'admin' ? 'admin-dashboard' : 'student-dashboard');
@@ -139,7 +146,9 @@ export function AppProvider({ children }) {
   };
 
   const login = async (role, credentials) => {
-    const res = await api.login(credentials?.identifier, credentials?.password);
+    const res = role === 'admin'
+      ? await api.loginAdmin(credentials?.email, credentials?.password, credentials?.otp)
+      : await api.loginStudent(credentials?.nisn, credentials?.password);
     establishSession(res, role);
   };
 
@@ -148,8 +157,8 @@ export function AppProvider({ children }) {
     establishSession(res, 'student');
   };
 
-  const logout = () => {
-    sessionStorage.removeItem('ppdb_token');
+  const logout = async () => {
+    try { await api.logout(); } catch (error) { showToast(error.message || 'Sesi server belum dapat diakhiri.', 'error'); }
     setCurrentUser(null);
     navigateTo('home');
     showToast('Anda telah keluar dari sistem.', 'info');
@@ -248,6 +257,7 @@ export function AppProvider({ children }) {
         globalSimState,
         setGlobalSimState,
         isBackendConnected,
+        schoolInfo,
         refreshBackendData,
         toast,
         showToast
