@@ -42,7 +42,8 @@ export default function MockBanner() {
         </span>
       </div>
 
-      {/* Floating Modern DevTools Pill in Bottom Right Corner */}
+      {/* Floating Modern DevTools Pill (Hanya muncul di mode development) */}
+      {import.meta.env.DEV && (
       <div
         style={{
           position: 'fixed',
@@ -215,6 +216,7 @@ export default function MockBanner() {
           </div>
         )}
       </div>
+      )}
     </>
   );
 }

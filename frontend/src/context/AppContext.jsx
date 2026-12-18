@@ -1,8 +1,41 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { INITIAL_APPLICANTS, MOCK_USERS, REGISTRATION_STATUSES } from '../data/mockData';
 import { api } from '../services/api';
 
 const AppContext = createContext();
+
+export function mapRegistrationToRecord(reg, fallbackUser = null) {
+  const sp = reg.studentProfile || {};
+  const pp = reg.parentProfile || {};
+  const so = reg.schoolOrigin || {};
+
+  return {
+    id: reg.id,
+    nisn: reg.nisn || fallbackUser?.nisn || '',
+    email: reg.email || fallbackUser?.email || '',
+    nik: sp.nik || '',
+    nama: sp.nama_lengkap || fallbackUser?.nama || '',
+    tempatLahir: sp.tempat_lahir || '',
+    tanggalLahir: sp.tanggal_lahir || '',
+    jenisKelamin: sp.jenis_kelamin || 'Laki-laki',
+    agama: sp.agama || 'Islam',
+    alamat: sp.alamat_lengkap || '',
+    namaAyah: pp.nama_ayah || '',
+    pekerjaanAyah: pp.pekerjaan_ayah || '',
+    namaIbu: pp.nama_ibu || '',
+    pekerjaanIbu: pp.pekerjaan_ibu || '',
+    whatsappOrtu: pp.no_whatsapp || '',
+    sekolahAsal: so.nama_sekolah || '',
+    npsnAsal: so.npsn || '',
+    tahunLulus: so.tahun_lulus || '2026',
+    nilaiRataRata: so.nilai_rata_rata ?? 0,
+    jalur: reg.jalur || 'Reguler',
+    waktuDaftar: reg.submittedAt ? new Date(reg.submittedAt).toLocaleString('id-ID') : 'Belum dikirim',
+    status: reg.status || REGISTRATION_STATUSES.DRAFT,
+    revisiNote: reg.revisiNotes || '',
+    dokumen: reg.documents || { kk: null, akta: null, pasfoto: null, skl: null }
+  };
+}
 
 export function AppProvider({ children }) {
   // Routing / View State: 'home', 'auth', 'form', 'student-dashboard', 'admin-dashboard', 'verification', 'selection', 'reports'
@@ -13,10 +46,10 @@ export function AppProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
 
   // Master Applicants Data
-  const [applicants, setApplicants] = useState(INITIAL_APPLICANTS);
+  const [applicants, setApplicants] = useState(import.meta.env.DEV ? INITIAL_APPLICANTS : []);
 
   // Selected applicant for detailed admin verification panel
-  const [selectedApplicantId, setSelectedApplicantId] = useState('PPDB-2026-00412');
+  const [selectedApplicantId, setSelectedApplicantId] = useState('');
 
   // Announcement publication flag (Admin controls this)
   const [isAnnouncementPublished, setIsAnnouncementPublished] = useState(false);
@@ -30,21 +63,44 @@ export function AppProvider({ children }) {
   // Toast feedback
   const [toast, setToast] = useState(null);
 
-  const showToast = (message, type = 'success') => {
+  const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type });
     setTimeout(() => {
       setToast(null);
     }, 3500);
-  };
+  }, []);
 
-  const navigateTo = (page, param = null) => {
+  const navigateTo = useCallback((page, param = null) => {
     setCurrentPage(page);
     setPageParam(param);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  // Sync data with backend on load
-  const refreshBackendData = async () => {
+  // Restore authenticated session on initial load if JWT token exists
+  useEffect(() => {
+    const token = localStorage.getItem('ppdb_token');
+    if (!token) return;
+
+    let active = true;
+    api.getMe()
+      .then((res) => {
+        if (active && res?.user) {
+          setCurrentUser(res.user);
+          setIsBackendConnected(true);
+        }
+      })
+      .catch(() => {
+        localStorage.removeItem('ppdb_token');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Sync data with backend
+  const refreshBackendData = useCallback(async (userOverride = undefined) => {
+    const activeUser = userOverride !== undefined ? userOverride : currentUser;
     try {
       await api.getPublicInfo();
       setIsBackendConnected(true);
@@ -54,60 +110,56 @@ export function AppProvider({ children }) {
         setIsAnnouncementPublished(ann.isPublished);
       }
 
-      // If user is admin, fetch real applicants list
       const token = localStorage.getItem('ppdb_token');
-      if (token && currentUser?.role === 'admin') {
+      if (token && activeUser?.role === 'admin') {
         const res = await api.getAdminApplicants();
-        if (res && res.applicants && res.applicants.length > 0) {
-          // Normalize applicant format
+        if (res && Array.isArray(res.applicants)) {
           const formatted = res.applicants.map((a) => ({
             id: a.id,
             nisn: a.nisn,
             nama: a.nama,
             jenisKelamin: a.jenisKelamin || 'Laki-laki',
-            sekolahAsal: a.sekolahAsal || 'SD Asal',
-            nilaiRataRata: a.nilaiRataRata || 85.0,
+            sekolahAsal: a.sekolahAsal || '-',
+            nilaiRataRata: a.nilaiRataRata ?? 0,
             jalur: a.jalur || 'Reguler',
             status: a.status || REGISTRATION_STATUSES.SUBMITTED,
             revisiNote: a.revisi_notes || '',
-            dokumen: {
-              kk: { name: `KK_${a.nama}.pdf`, size: '1.2 MB', uploaded: true },
-              akta: { name: `Akta_${a.nama}.pdf`, size: '950 KB', uploaded: true },
-              pasfoto: { name: `Foto_${a.nama}.jpg`, size: '420 KB', uploaded: true },
-              skl: { name: `SKL_${a.nama}.pdf`, size: '820 KB', uploaded: true }
-            }
+            dokumen: { kk: null, akta: null, pasfoto: null, skl: null }
           }));
           setApplicants(formatted);
+          setSelectedApplicantId((prev) => prev || formatted[0]?.id || '');
+        }
+      } else if (token && activeUser?.role === 'student') {
+        const res = await api.getStudentRegistration();
+        if (res?.registration) {
+          const record = mapRegistrationToRecord(res.registration, activeUser);
+          setApplicants([record]);
         }
       }
     } catch {
-      // Backend not running or unreachable, fallback to memory mock
       setIsBackendConnected(false);
     }
-  };
+  }, [currentUser]);
 
   useEffect(() => {
     refreshBackendData();
-  }, [currentUser]);
+  }, [refreshBackendData]);
 
   // Login handler
   const login = async (role, credentials = null) => {
+    const isManualSubmit = Boolean(credentials?.identifier && credentials?.password);
+    const identifier = credentials?.identifier || (
+      role === 'admin' ? 'panitia.ppdb@smpn1harapan.sch.id' : '0098765432'
+    );
+    const password = credentials?.password || 'password123';
+
     try {
-      let identifier = credentials?.identifier;
-      let password = credentials?.password || 'password123';
-
-      if (!identifier) {
-        identifier = role === 'admin'
-          ? 'panitia.ppdb@smpn1harapan.sch.id'
-          : '0098765432';
-      }
-
-      // Try backend login
       const res = await api.login(identifier, password);
       if (res && res.token) {
         localStorage.setItem('ppdb_token', res.token);
         setCurrentUser(res.user);
         setIsBackendConnected(true);
+        await refreshBackendData(res.user);
 
         if (res.user.role === 'admin') {
           navigateTo('admin-dashboard');
@@ -116,83 +168,81 @@ export function AppProvider({ children }) {
           navigateTo('student-dashboard');
           showToast(`Berhasil masuk sebagai Calon Siswa (${res.user.nama})`, 'success');
         }
-        return;
+        return res;
       }
-    } catch {
-      // Fallback to local mock auth if backend endpoint is unavailable
+    } catch (err) {
+      if (isManualSubmit || !import.meta.env.DEV) {
+        throw err;
+      }
     }
 
-    // Local fallback
+    // Fallback demo-only ketika DevTools quick-login diklik saat backend offline di mode DEV
     if (role === 'admin') {
       setCurrentUser(MOCK_USERS.admin);
       navigateTo('admin-dashboard');
-      showToast('Berhasil masuk sebagai Panitia PPDB (Admin)', 'success');
+      showToast('Masuk sebagai Panitia PPDB (Mode Offline Demo)', 'info');
     } else {
       setCurrentUser(MOCK_USERS.student);
       navigateTo('student-dashboard');
-      showToast('Berhasil masuk sebagai Calon Siswa', 'success');
+      showToast('Masuk sebagai Calon Siswa (Mode Offline Demo)', 'info');
     }
+  };
+
+  // Register new student account
+  const register = async ({ nisn, nama, email, password }) => {
+    const res = await api.register(nisn, nama, email, password);
+    if (res && res.token) {
+      localStorage.setItem('ppdb_token', res.token);
+      setCurrentUser(res.user);
+      setIsBackendConnected(true);
+      await refreshBackendData(res.user);
+      navigateTo('form');
+      showToast(`Akun berhasil dibuat! Silakan lengkapi formulir pendaftaran Anda.`, 'success');
+    }
+    return res;
   };
 
   const logout = () => {
     localStorage.removeItem('ppdb_token');
     setCurrentUser(null);
+    setApplicants(import.meta.env.DEV ? INITIAL_APPLICANTS : []);
     navigateTo('home');
     showToast('Anda telah keluar dari sistem.', 'info');
   };
 
-  // Submit new registration from student form
+  // Save draft & submit registration from student form
   const submitRegistration = async (newRecord) => {
-    try {
-      // Try backend save and submit
+    const token = localStorage.getItem('ppdb_token');
+    if (token) {
       await api.saveStudentRegistration(newRecord);
       await api.submitRegistration();
       setIsBackendConnected(true);
-    } catch {
-      // In-memory fallback
+      await refreshBackendData();
+      navigateTo('student-dashboard');
+      showToast('Pendaftaran Anda berhasil dikirim ke Panitia!', 'success');
+      return;
     }
 
+    // Offline dev demo fallback when no JWT token is present
     const id = newRecord.id || `PPDB-2026-${String(Math.floor(400 + Math.random() * 99)).padStart(5, '0')}`;
     const formatted = {
+      ...newRecord,
       id,
-      nisn: newRecord.nisn || '0098765432',
-      nik: newRecord.nik || '3201123456780099',
-      nama: newRecord.nama || 'Muhammad Rayhan Pratama',
-      tempatLahir: newRecord.tempatLahir || 'Jakarta',
-      tanggalLahir: newRecord.tanggalLahir || '2013-05-14',
-      jenisKelamin: newRecord.jenisKelamin || 'Laki-laki',
-      agama: newRecord.agama || 'Islam',
-      alamat: newRecord.alamat || 'Jl. Melati No. 15',
-      namaAyah: newRecord.namaAyah || 'Ahmad Pratama',
-      pekerjaanAyah: newRecord.pekerjaanAyah || 'Wiraswasta',
-      namaIbu: newRecord.namaIbu || 'Siti Rahayu',
-      pekerjaanIbu: newRecord.pekerjaanIbu || 'Guru',
-      whatsappOrtu: newRecord.whatsappOrtu || '081298765432',
-      sekolahAsal: newRecord.sekolahAsal || 'MIN 1 Kota Mandiri',
-      npsnAsal: newRecord.npsnAsal || '60102030',
-      tahunLulus: newRecord.tahunLulus || '2026',
-      nilaiRataRata: parseFloat(newRecord.nilaiRataRata) || 89.5,
-      jalur: newRecord.jalur || 'Reguler',
+      nilaiRataRata: parseFloat(newRecord.nilaiRataRata) || 0,
       waktuDaftar: 'Baru saja',
       status: REGISTRATION_STATUSES.SUBMITTED,
-      revisiNote: '',
-      dokumen: newRecord.dokumen || {
-        kk: { name: 'Kartu_Keluarga.pdf', size: '1.2 MB', uploaded: true },
-        akta: { name: 'Akta_Kelahiran.pdf', size: '980 KB', uploaded: true },
-        pasfoto: { name: 'Pasfoto_3x4.jpg', size: '410 KB', uploaded: true },
-        skl: { name: 'Ijazah_SKL.pdf', size: '850 KB', uploaded: true }
-      }
+      revisiNote: ''
     };
-
     setApplicants((prev) => [formatted, ...prev]);
     if (!currentUser) setCurrentUser(MOCK_USERS.student);
     navigateTo('student-dashboard');
-    showToast('Pendaftaran Anda berhasil dikirim ke Panitia!', 'success');
+    showToast('Pendaftaran berhasil dikirim (Mode Offline Demo).', 'info');
   };
 
   // Admin updates applicant verification status
   const updateApplicantStatus = async (id, newStatus, revisiNote = '') => {
-    try {
+    const token = localStorage.getItem('ppdb_token');
+    if (token) {
       if (newStatus === REGISTRATION_STATUSES.VERIFIED) {
         await api.verifyApplicant(id);
       } else if (newStatus === REGISTRATION_STATUSES.NEEDS_REVISION) {
@@ -200,8 +250,6 @@ export function AppProvider({ children }) {
       } else if (newStatus === REGISTRATION_STATUSES.NOT_ACCEPTED) {
         await api.rejectApplicant(id);
       }
-    } catch {
-      // In-memory fallback
     }
 
     setApplicants((prev) =>
@@ -221,10 +269,9 @@ export function AppProvider({ children }) {
 
   // Toggle selection decision (Accepted / Not Accepted)
   const setSelectionDecision = async (id, decision) => {
-    try {
+    const token = localStorage.getItem('ppdb_token');
+    if (token) {
       await api.setSelectionDecision(id, decision);
-    } catch {
-      // In-memory fallback
     }
 
     setApplicants((prev) =>
@@ -234,15 +281,14 @@ export function AppProvider({ children }) {
   };
 
   const togglePublishAnnouncement = async () => {
-    try {
+    const token = localStorage.getItem('ppdb_token');
+    if (token) {
       const res = await api.togglePublishAnnouncement();
       if (res && typeof res.isAnnouncementPublished === 'boolean') {
         setIsAnnouncementPublished(res.isAnnouncementPublished);
         showToast(res.message, 'success');
         return;
       }
-    } catch {
-      // In-memory fallback
     }
 
     setIsAnnouncementPublished((prev) => {
@@ -265,6 +311,7 @@ export function AppProvider({ children }) {
         navigateTo,
         currentUser,
         login,
+        register,
         logout,
         applicants,
         selectedApplicantId,

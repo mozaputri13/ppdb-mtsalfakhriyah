@@ -131,6 +131,21 @@ export const api = {
     window.open(`/api/admin/reports/export-pdf?token=${encodeURIComponent(token || '')}`, '_blank');
   },
 
+  // Documents (Protected via Bearer Token)
+  fetchDocumentBlob: async (docId) => {
+    const token = localStorage.getItem('ppdb_token');
+    const res = await fetch(`${API_BASE}/documents/${docId}/download`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || 'Gagal memuat pratinjau dokumen.');
+    }
+    const blob = await res.blob();
+    const contentType = res.headers.get('Content-Type') || blob.type || 'application/octet-stream';
+    return { blob, contentType };
+  },
+
   // Public
   getPublicInfo: () => request('/public/info'),
   getPublicAnnouncement: () => request('/public/announcement')

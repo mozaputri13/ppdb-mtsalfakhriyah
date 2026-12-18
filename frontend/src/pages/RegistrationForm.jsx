@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
+import { api } from '../services/api';
 import {
   Upload,
   CheckCircle2,
@@ -11,59 +12,122 @@ import {
 } from 'lucide-react';
 
 export default function RegistrationForm() {
-  const { currentUser, submitRegistration } = useApp();
+  const { currentUser, submitRegistration, showToast } = useApp();
   const [currentStep, setCurrentStep] = useState(1);
 
   // Form State
   const [formData, setFormData] = useState({
     // Step 1: Biodata
-    nisn: currentUser?.nisn || '0098765432',
-    nik: '3201123456780001',
-    nama: currentUser?.nama || 'Muhammad Rayhan Pratama',
-    tempatLahir: 'Jakarta',
-    tanggalLahir: '2013-05-14',
+    nisn: currentUser?.nisn || '',
+    nik: '',
+    nama: currentUser?.nama || '',
+    tempatLahir: '',
+    tanggalLahir: '',
     jenisKelamin: 'Laki-laki',
     agama: 'Islam',
-    alamat: 'Jl. Melati No. 15, RT 02/RW 04, Kelurahan Harapan Jaya, Kecamatan Cempaka Putih',
+    alamat: '',
     jalur: 'Reguler',
 
     // Step 2: Data Ortu
-    namaAyah: 'Ahmad Pratama',
-    pekerjaanAyah: 'Wiraswasta',
-    namaIbu: 'Siti Rahayu',
-    pekerjaanIbu: 'Guru SD',
-    whatsappOrtu: '081298765432',
+    namaAyah: '',
+    pekerjaanAyah: '',
+    namaIbu: '',
+    pekerjaanIbu: '',
+    whatsappOrtu: '',
 
     // Step 3: Sekolah Asal
-    sekolahAsal: 'MIN 1 Kota Mandiri',
-    npsnAsal: '60102030',
+    sekolahAsal: '',
+    npsnAsal: '',
     tahunLulus: '2026',
-    nilaiRataRata: '91.45',
+    nilaiRataRata: '',
 
     // Step 4: Berkas
     dokumen: {
-      kk: { name: 'Kartu_Keluarga_Rayhan.pdf', size: '1.2 MB', uploaded: true },
-      akta: { name: 'Akta_Kelahiran_Rayhan.pdf', size: '950 KB', uploaded: true },
-      pasfoto: { name: 'Pasfoto_3x4_Resmi.jpg', size: '420 KB', uploaded: true },
-      skl: { name: 'SKL_Sementara_MIN1.pdf', size: '820 KB', uploaded: true }
+      kk: { name: '', size: '', uploaded: false },
+      akta: { name: '', size: '', uploaded: false },
+      pasfoto: { name: '', size: '', uploaded: false },
+      skl: { name: '', size: '', uploaded: false }
     }
   });
 
-  const [statementAgreed, setStatementAgreed] = useState(true);
+  const [statementAgreed, setStatementAgreed] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [uploadingDoc, setUploadingDoc] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Muat draf pendaftaran dari backend saat siswa login
+  useEffect(() => {
+    const token = localStorage.getItem('ppdb_token');
+    if (!token || currentUser?.role !== 'student') return;
+
+    let active = true;
+    api.getStudentRegistration()
+      .then((res) => {
+        if (!active || !res?.registration) return;
+        const reg = res.registration;
+        const sp = reg.studentProfile || {};
+        const pp = reg.parentProfile || {};
+        const so = reg.schoolOrigin || {};
+        const docs = reg.documents || {};
+
+        setFormData((prev) => ({
+          ...prev,
+          id: reg.id,
+          nisn: reg.nisn || currentUser?.nisn || prev.nisn,
+          nik: sp.nik || '',
+          nama: sp.nama_lengkap || currentUser?.nama || prev.nama,
+          tempatLahir: sp.tempat_lahir || '',
+          tanggalLahir: sp.tanggal_lahir || '',
+          jenisKelamin: sp.jenis_kelamin || 'Laki-laki',
+          agama: sp.agama || 'Islam',
+          alamat: sp.alamat_lengkap || '',
+          jalur: reg.jalur || 'Reguler',
+          namaAyah: pp.nama_ayah || '',
+          pekerjaanAyah: pp.pekerjaan_ayah || '',
+          namaIbu: pp.nama_ibu || '',
+          pekerjaanIbu: pp.pekerjaan_ibu || '',
+          whatsappOrtu: pp.no_whatsapp || '',
+          sekolahAsal: so.nama_sekolah || '',
+          npsnAsal: so.npsn || '',
+          tahunLulus: so.tahun_lulus || '2026',
+          nilaiRataRata: so.nilai_rata_rata ? String(so.nilai_rata_rata) : '',
+          dokumen: {
+            kk: docs.kk || { name: '', size: '', uploaded: false },
+            akta: docs.akta || { name: '', size: '', uploaded: false },
+            pasfoto: docs.pasfoto || { name: '', size: '', uploaded: false },
+            skl: docs.skl || { name: '', size: '', uploaded: false }
+          }
+        }));
+      })
+      .catch(() => {
+        if (active) setErrorMsg('Gagal memuat data pendaftaran dari server.');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [currentUser]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setErrorMsg('');
   };
 
-  const handleFileUpload = (docKey, e) => {
+  const handleFileUpload = async (docKey, e) => {
     const file = e.target.files[0];
     if (!file) return;
 
     // 2 MB limit check
     if (file.size > 2 * 1024 * 1024) {
       setErrorMsg(`Ukuran berkas ${file.name} melebihi 2 MB (${(file.size / (1024 * 1024)).toFixed(1)} MB). Harap perkecil ukuran berkas.`);
+      e.target.value = '';
+      return;
+    }
+
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+    if (!allowedTypes.includes(file.type)) {
+      setErrorMsg('Format berkas harus PDF, JPG, atau PNG.');
+      e.target.value = '';
       return;
     }
 
@@ -71,17 +135,45 @@ export default function RegistrationForm() {
       ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
       : `${Math.round(file.size / 1024)} KB`;
 
-    setFormData({
-      ...formData,
+    const token = localStorage.getItem('ppdb_token');
+    if (token) {
+      setUploadingDoc(docKey);
+      try {
+        const res = await api.uploadDocument(docKey, file);
+        setFormData((prev) => ({
+          ...prev,
+          dokumen: {
+            ...prev.dokumen,
+            [docKey]: {
+              id: res?.document?.id,
+              name: file.name,
+              size: sizeStr,
+              uploaded: true
+            }
+          }
+        }));
+        setErrorMsg('');
+        if (showToast) showToast(`Berkas ${docKey.toUpperCase()} berhasil diunggah.`, 'success');
+      } catch (err) {
+        setErrorMsg(err.message || 'Gagal mengunggah berkas ke server.');
+        e.target.value = '';
+      } finally {
+        setUploadingDoc(null);
+      }
+      return;
+    }
+
+    setFormData((prev) => ({
+      ...prev,
       dokumen: {
-        ...formData.dokumen,
+        ...prev.dokumen,
         [docKey]: {
           name: file.name,
           size: sizeStr,
           uploaded: true
         }
       }
-    });
+    }));
     setErrorMsg('');
   };
 
@@ -101,7 +193,7 @@ export default function RegistrationForm() {
         setErrorMsg('Harap lengkapi semua field bertanda bintang (*).');
         return false;
       }
-      if (formData.nik.length < 16) {
+      if (!/^\d{16}$/.test(formData.nik)) {
         setErrorMsg('NIK harus terdiri dari 16 digit angka sesuai Kartu Keluarga.');
         return false;
       }
@@ -142,13 +234,21 @@ export default function RegistrationForm() {
     window.scrollTo({ top: 120, behavior: 'smooth' });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!statementAgreed) {
       setErrorMsg('Anda wajib menyetujui pernyataan kebenaran data sebelum mengirim pendaftaran.');
       return;
     }
-    submitRegistration(formData);
+    setIsSubmitting(true);
+    setErrorMsg('');
+    try {
+      await submitRegistration(formData);
+    } catch (err) {
+      setErrorMsg(err.message || 'Gagal mengirim pendaftaran ke server.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -436,7 +536,7 @@ export default function RegistrationForm() {
                       <label style={{ display: 'block', border: '2px dashed var(--border)', borderRadius: 'var(--radius-sm)', padding: '20px', textAlign: 'center', cursor: 'pointer', background: '#ffffff', transition: 'var(--transition)' }}>
                         <Upload size={24} style={{ color: 'var(--primary)', margin: '0 auto 6px' }} />
                         <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text)' }}>
-                          Klik untuk Memilih Berkas
+                          {uploadingDoc === item.key ? 'Mengunggah berkas...' : 'Klik untuk Memilih Berkas'}
                         </div>
                         <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
                           PDF, JPG, atau PNG (Maks 2 MB)
@@ -487,7 +587,7 @@ export default function RegistrationForm() {
                 <div><span style={{ color: 'var(--text-muted)' }}>Sekolah Asal:</span><br /><strong>{formData.sekolahAsal}</strong></div>
                 <div><span style={{ color: 'var(--text-muted)' }}>Nilai Rata-rata:</span><br /><strong>{formData.nilaiRataRata}</strong></div>
                 <div><span style={{ color: 'var(--text-muted)' }}>No. WhatsApp Ortu:</span><br /><strong>{formData.whatsappOrtu}</strong></div>
-                <div><span style={{ color: 'var(--text-muted)' }}>Kelengkapan Berkas:</span><br /><strong style={{ color: 'var(--primary)' }}>4 dari 4 Dokumen Terunggah</strong></div>
+                <div><span style={{ color: 'var(--text-muted)' }}>Kelengkapan Berkas:</span><br /><strong style={{ color: 'var(--primary)' }}>{Object.values(formData.dokumen).filter((d) => d?.uploaded).length} dari 4 Dokumen Terunggah</strong></div>
               </div>
             </div>
 
@@ -509,8 +609,8 @@ export default function RegistrationForm() {
               <button className="btn btn-outline" onClick={prevStep}>
                 <ArrowLeft size={16} /> Periksa Berkas
               </button>
-              <button className="btn btn-primary btn-lg" onClick={handleSubmit}>
-                <CheckCircle2 size={18} /> Kirim Pendaftaran Sekarang ✓
+              <button className="btn btn-primary btn-lg" onClick={handleSubmit} disabled={isSubmitting}>
+                <CheckCircle2 size={18} /> {isSubmitting ? 'Mengirim Pendaftaran...' : 'Kirim Pendaftaran Sekarang ✓'}
               </button>
             </div>
           </div>

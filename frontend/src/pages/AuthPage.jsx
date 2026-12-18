@@ -4,7 +4,7 @@ import { User, ShieldCheck, AlertCircle } from 'lucide-react';
 import ErrorBanner from '../components/ErrorBanner';
 
 export default function AuthPage() {
-  const { login, pageParam, globalSimState } = useApp();
+  const { login, register, pageParam, globalSimState } = useApp();
 
   // Role tab: 'student' or 'admin'
   const initialRole = pageParam === 'admin' ? 'admin' : 'student';
@@ -13,48 +13,89 @@ export default function AuthPage() {
   const [roleTab, setRoleTab] = useState(initialRole);
   const [studentMode, setStudentMode] = useState(initialMode);
 
-  // Form states
+  // Form states (kosong secara default agar pengguna mengisi data asli)
   const [formData, setFormData] = useState({
-    nisn: '0098765432',
-    nama: 'Muhammad Rayhan Pratama',
-    email: 'rayhan.pratama@gmail.com',
-    password: 'password123',
-    confirmPassword: 'password123',
-    adminEmail: 'panitia.ppdb@smpn1harapan.sch.id',
-    adminPassword: 'password123'
+    nisn: '',
+    nama: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    adminEmail: '',
+    adminPassword: ''
   });
 
   const [formError, setFormError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setFormError('');
   };
 
-  const handleStudentSubmit = (e) => {
+  const handleStudentSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.nisn || formData.nisn.length < 10) {
+    const nisn = formData.nisn.trim();
+    if (!/^\d{10}$/.test(nisn)) {
       setFormError('NISN wajib diisi tepat 10 digit angka resmi.');
       return;
     }
-    if (studentMode === 'register' && formData.password !== formData.confirmPassword) {
-      setFormError('Konfirmasi kata sandi tidak cocok.');
+    if (!formData.password || formData.password.length < 6) {
+      setFormError('Kata sandi minimal 6 karakter.');
       return;
     }
+    if (studentMode === 'register') {
+      if (!formData.nama.trim() || !formData.email.trim()) {
+        setFormError('Nama lengkap dan email wajib diisi.');
+        return;
+      }
+      if (formData.password !== formData.confirmPassword) {
+        setFormError('Konfirmasi kata sandi tidak cocok.');
+        return;
+      }
+    }
 
-    // Authenticate as student
-    login('student');
+    setIsSubmitting(true);
+    setFormError('');
+    try {
+      if (studentMode === 'register') {
+        await register({
+          nisn,
+          nama: formData.nama.trim(),
+          email: formData.email.trim(),
+          password: formData.password
+        });
+      } else {
+        await login('student', {
+          identifier: nisn,
+          password: formData.password
+        });
+      }
+    } catch (err) {
+      setFormError(err.message || 'Autentikasi gagal. Periksa kembali data Anda.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleAdminSubmit = (e) => {
+  const handleAdminSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.adminEmail || !formData.adminPassword) {
+    if (!formData.adminEmail.trim() || !formData.adminPassword) {
       setFormError('Email petugas dan kata sandi wajib diisi.');
       return;
     }
 
-    // Authenticate as admin
-    login('admin');
+    setIsSubmitting(true);
+    setFormError('');
+    try {
+      await login('admin', {
+        identifier: formData.adminEmail.trim(),
+        password: formData.adminPassword
+      });
+    } catch (err) {
+      setFormError(err.message || 'Login panitia gagal. Periksa email dan kata sandi.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -247,8 +288,10 @@ export default function AuthPage() {
                 </div>
               )}
 
-              <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '8px' }}>
-                {studentMode === 'register' ? 'Buat Akun Siswa Baru →' : 'Masuk ke Dashboard Siswa →'}
+              <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '8px' }} disabled={isSubmitting}>
+                {isSubmitting
+                  ? 'Memproses...'
+                  : (studentMode === 'register' ? 'Buat Akun Siswa Baru →' : 'Masuk ke Dashboard Siswa →')}
               </button>
             </form>
           </div>
@@ -295,8 +338,8 @@ export default function AuthPage() {
                 />
               </div>
 
-              <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '8px' }}>
-                Masuk ke Panel Verifikator Admin →
+              <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '8px' }} disabled={isSubmitting}>
+                {isSubmitting ? 'Memverifikasi...' : 'Masuk ke Panel Verifikator Admin →'}
               </button>
             </form>
 

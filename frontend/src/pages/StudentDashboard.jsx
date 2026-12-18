@@ -25,10 +25,13 @@ export default function StudentDashboard() {
     showToast
   } = useApp();
 
-  // Find the current student's record (default to Rayhan if logged in)
-  const myRecord = applicants.find((a) => a.nisn === currentUser?.nisn) || applicants[0];
+  // Find the current student's record
+  const myRecord = applicants.find(
+    (a) => (currentUser?.registrationId && a.id === currentUser.registrationId) || a.nisn === currentUser?.nisn
+  ) || applicants[0];
 
   const handleStatusSimulator = (newStatus) => {
+    if (!myRecord) return;
     let note = '';
     if (newStatus === REGISTRATION_STATUSES.NEEDS_REVISION) {
       note = 'Foto scan Kartu Keluarga pada bagian NIK Orang Tua terpotong dan agak buram. Mohon unggah ulang berkas KK yang lebih jelas dan utuh.';
@@ -37,9 +40,17 @@ export default function StudentDashboard() {
   };
 
   const printProof = () => {
-    showToast('Simulasi mencetak Lembar Bukti Pendaftaran Resmi (PDF).', 'info');
+    showToast('Menyiapkan lembar cetak Bukti Pendaftaran Resmi...', 'info');
     window.print();
   };
+
+  if (!myRecord && globalSimState === 'normal') {
+    return (
+      <div className="container" style={{ padding: '40px 20px' }}>
+        <CardSkeleton />
+      </div>
+    );
+  }
 
   if (globalSimState === 'loading') {
     return (
@@ -136,39 +147,41 @@ export default function StudentDashboard() {
         </div>
       </div>
 
-      {/* Status Switcher Toolbar (Testing Aide - Collapsible) */}
-      <details
-        style={{
-          background: '#f8fafc',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-sm)',
-          padding: '10px 16px',
-          marginBottom: '24px',
-          fontSize: '12.5px'
-        }}
-      >
-        <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--text-muted)' }}>
-          ⚙️ Uji Coba Simulasi 7 Status Pendaftaran (Panel Pengembang)
-        </summary>
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '12px' }}>
-          {Object.values(REGISTRATION_STATUSES).map((st) => (
-            <button
-              key={st}
-              onClick={() => handleStatusSimulator(st)}
-              className="btn btn-outline btn-sm"
-              style={{
-                fontSize: '11px',
-                padding: '4px 8px',
-                background: myRecord.status === st ? 'var(--primary)' : '#ffffff',
-                color: myRecord.status === st ? '#ffffff' : 'var(--text)',
-                borderColor: myRecord.status === st ? 'var(--primary)' : 'var(--border)'
-              }}
-            >
-              {st}
-            </button>
-          ))}
-        </div>
-      </details>
+      {/* Status Switcher Toolbar (Hanya tampil pada mode demo offline tanpa token backend) */}
+      {import.meta.env.DEV && !localStorage.getItem('ppdb_token') && (
+        <details
+          style={{
+            background: '#f8fafc',
+            border: '1px solid var(--border)',
+            borderRadius: 'var(--radius-sm)',
+            padding: '10px 16px',
+            marginBottom: '24px',
+            fontSize: '12.5px'
+          }}
+        >
+          <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--text-muted)' }}>
+            ⚙️ Uji Coba Simulasi 7 Status Pendaftaran (Panel Pengembang)
+          </summary>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '12px' }}>
+            {Object.values(REGISTRATION_STATUSES).map((st) => (
+              <button
+                key={st}
+                onClick={() => handleStatusSimulator(st)}
+                className="btn btn-outline btn-sm"
+                style={{
+                  fontSize: '11px',
+                  padding: '4px 8px',
+                  background: myRecord.status === st ? 'var(--primary)' : '#ffffff',
+                  color: myRecord.status === st ? '#ffffff' : 'var(--text)',
+                  borderColor: myRecord.status === st ? 'var(--primary)' : 'var(--border)'
+                }}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
 
       {/* Main Status Card */}
       <div className="card" style={{ padding: '28px', marginBottom: '24px', borderLeft: '6px solid var(--primary)' }}>

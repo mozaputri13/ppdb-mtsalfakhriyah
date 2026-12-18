@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { useApp } from '../context/AppContext';
+import React, { useState, useEffect } from 'react';
+import { useApp, mapRegistrationToRecord } from '../context/AppContext';
 import { REGISTRATION_STATUSES } from '../data/mockData';
+import { api } from '../services/api';
 import StatusBadge from '../components/StatusBadge';
 import {
   ArrowLeft,
@@ -12,7 +13,8 @@ import {
   Users,
   School,
   Eye,
-  Send
+  Send,
+  Download
 } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 
@@ -26,14 +28,84 @@ export default function VerificationPanel() {
     showToast
   } = useApp();
 
-  const applicant = applicants.find((a) => a.id === selectedApplicantId) || applicants[0];
+  const summaryApplicant = applicants.find((a) => a.id === selectedApplicantId) || applicants[0];
+  const [detailedApplicant, setDetailedApplicant] = useState(null);
+  const applicant = detailedApplicant || summaryApplicant;
 
-  const [revisionNote, setRevisionNote] = useState(
-    applicant?.revisiNote ||
-      'Foto scan Kartu Keluarga pada bagian NIK Orang Tua terpotong dan agak buram. Mohon unggah ulang berkas KK yang lebih jelas dan utuh.'
-  );
-  const [showRevisionBox, setShowRevisionBox] = useState(applicant?.status === REGISTRATION_STATUSES.NEEDS_REVISION);
+  const [revisionNote, setRevisionNote] = useState('');
+  const [showRevisionBox, setShowRevisionBox] = useState(false);
   const [activePreviewDoc, setActivePreviewDoc] = useState(null);
+  const [previewState, setPreviewState] = useState({ loading: false, url: '', contentType: '', error: '' });
+
+  // Ambil detail lengkap pendaftar (termasuk NIK, data ortu, & ID berkas asli) dari backend
+  useEffect(() => {
+    const targetId = summaryApplicant?.id;
+    const token = localStorage.getItem('ppdb_token');
+    if (!targetId || !token) {
+      setDetailedApplicant(null);
+      return;
+    }
+
+    let active = true;
+    api.getAdminApplicantDetail(targetId)
+      .then((res) => {
+        if (!active || !res?.applicant) return;
+        const mapped = mapRegistrationToRecord(res.applicant);
+        setDetailedApplicant(mapped);
+        setRevisionNote(mapped.revisiNote || '');
+        setShowRevisionBox(mapped.status === REGISTRATION_STATUSES.NEEDS_REVISION);
+      })
+      .catch(() => {
+        if (active) setDetailedApplicant(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [summaryApplicant?.id]);
+
+  // Bersihkan ObjectURL saat modal ditutup atau komponen di-unmount
+  useEffect(() => {
+    return () => {
+      if (previewState.url) URL.revokeObjectURL(previewState.url);
+    };
+  }, [previewState.url]);
+
+  const closePreview = () => {
+    if (previewState.url) URL.revokeObjectURL(previewState.url);
+    setPreviewState({ loading: false, url: '', contentType: '', error: '' });
+    setActivePreviewDoc(null);
+  };
+
+  const openPreview = async (doc) => {
+    setActivePreviewDoc(doc);
+    if (previewState.url) URL.revokeObjectURL(previewState.url);
+
+    const token = localStorage.getItem('ppdb_token');
+    if (!token || !doc.data?.id) {
+      setPreviewState({
+        loading: false,
+        url: '',
+        contentType: '',
+        error: 'Berkas fisik belum tersedia di server (mode pratinjau lokal).'
+      });
+      return;
+    }
+
+    setPreviewState({ loading: true, url: '', contentType: '', error: '' });
+    try {
+      const { blob, contentType } = await api.fetchDocumentBlob(doc.data.id);
+      const url = URL.createObjectURL(blob);
+      setPreviewState({ loading: false, url, contentType, error: '' });
+    } catch (err) {
+      setPreviewState({
+        loading: false,
+        url: '',
+        contentType: '',
+        error: err.message || 'Gagal memuat berkas dari server.'
+      });
+    }
+  };
 
   if (!applicant) {
     return (
@@ -210,15 +282,17 @@ export default function VerificationPanel() {
               <h3 style={{ fontSize: '17px', fontWeight: 800 }}>📂 Berkas Persyaratan Terlampir</h3>
               <div style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>Periksa kesesuaian data formulir dengan dokumen asli</div>
             </div>
-            <span className="badge badge-verified">4 Berkas</span>
+            <span className="badge badge-verified">
+              {[applicant.dokumen?.kk, applicant.dokumen?.akta, applicant.dokumen?.pasfoto, applicant.dokumen?.skl].filter((d) => d?.uploaded).length} / 4 Berkas
+            </span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {[
-              { id: 'kk', title: '1. Kartu Keluarga (KK)', data: applicant.dokumen.kk },
-              { id: 'akta', title: '2. Akta Kelahiran', data: applicant.dokumen.akta },
-              { id: 'pasfoto', title: '3. Pasfoto 3x4 Resmi', data: applicant.dokumen.pasfoto },
-              { id: 'skl', title: '4. Ijazah / SKL SD/MI', data: applicant.dokumen.skl }
+              { id: 'kk', title: '1. Kartu Keluarga (KK)', data: applicant.dokumen?.kk },
+              { id: 'akta', title: '2. Akta Kelahiran', data: applicant.dokumen?.akta },
+              { id: 'pasfoto', title: '3. Pasfoto 3x4 Resmi', data: applicant.dokumen?.pasfoto },
+              { id: 'skl', title: '4. Ijazah / SKL SD/MI', data: applicant.dokumen?.skl }
             ].map((doc) => (
               <div
                 key={doc.id}
@@ -231,25 +305,33 @@ export default function VerificationPanel() {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <strong style={{ fontSize: '14px', color: 'var(--text)' }}>{doc.title}</strong>
-                  {doc.data?.error ? (
+                  {!doc.data?.uploaded ? (
+                    <span className="badge badge-draft">Belum Diunggah</span>
+                  ) : doc.data?.error ? (
                     <span className="badge badge-needs-revision">Perlu Perbaikan</span>
                   ) : (
                     <span className="badge badge-accepted">✓ Lengkap</span>
                   )}
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#ffffff', padding: '10px 14px', borderRadius: '6px', border: '1px solid var(--border)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
-                    <FileText size={18} style={{ color: 'var(--primary)' }} />
-                    <span><strong>{doc.data?.name}</strong> ({doc.data?.size})</span>
+                {doc.data?.uploaded ? (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#ffffff', padding: '10px 14px', borderRadius: '6px', border: '1px solid var(--border)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
+                      <FileText size={18} style={{ color: 'var(--primary)' }} />
+                      <span><strong>{doc.data?.name}</strong> ({doc.data?.size})</span>
+                    </div>
+                    <button
+                      className="btn btn-outline btn-sm"
+                      onClick={() => openPreview(doc)}
+                    >
+                      <Eye size={14} /> Preview Berkas
+                    </button>
                   </div>
-                  <button
-                    className="btn btn-outline btn-sm"
-                    onClick={() => setActivePreviewDoc(doc)}
-                  >
-                    <Eye size={14} /> Preview Berkas
-                  </button>
-                </div>
+                ) : (
+                  <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', background: '#ffffff', padding: '10px 14px', borderRadius: '6px', border: '1px dashed var(--border)' }}>
+                    Calon siswa belum mengunggah dokumen ini.
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -297,48 +379,67 @@ export default function VerificationPanel() {
             zIndex: 9999,
             padding: '20px'
           }}
-          onClick={() => setActivePreviewDoc(null)}
+          onClick={closePreview}
         >
           <div
             className="card"
-            style={{ width: '100%', maxWidth: '600px', padding: '24px', backgroundColor: '#ffffff', boxShadow: 'var(--shadow-lg)' }}
+            style={{ width: '100%', maxWidth: '720px', padding: '24px', backgroundColor: '#ffffff', boxShadow: 'var(--shadow-lg)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-              <h3 style={{ fontSize: '16px', fontWeight: 700 }}>
-                {activePreviewDoc.title}
-              </h3>
-              <button className="btn btn-outline btn-sm" onClick={() => setActivePreviewDoc(null)}>
-                Tutup
-              </button>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border)', paddingBottom: '12px', gap: '12px' }}>
+              <div>
+                <h3 style={{ fontSize: '16px', fontWeight: 700 }}>
+                  {activePreviewDoc.title}
+                </h3>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                  {activePreviewDoc.data?.name} • {activePreviewDoc.data?.size}
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                {previewState.url && (
+                  <a
+                    href={previewState.url}
+                    download={activePreviewDoc.data?.name || 'dokumen'}
+                    className="btn btn-outline btn-sm"
+                  >
+                    <Download size={14} /> Unduh
+                  </a>
+                )}
+                <button className="btn btn-outline btn-sm" onClick={closePreview}>
+                  Tutup
+                </button>
+              </div>
             </div>
 
-            {/* Mock document viewer display */}
-            <div
-              style={{
-                height: '340px',
-                backgroundColor: 'var(--bg)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius-sm)',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '24px',
-                textAlign: 'center'
-              }}
-            >
-              <FileText size={48} style={{ color: 'var(--primary)', marginBottom: '14px' }} />
-              <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--text)', marginBottom: '4px' }}>
-                {activePreviewDoc.data?.name}
+            {previewState.loading ? (
+              <div style={{ height: '380px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
+                Memuat berkas dari penyimpanan aman...
               </div>
-              <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                Format Resmi PDF/Scan • Ukuran {activePreviewDoc.data?.size}
+            ) : previewState.error ? (
+              <div style={{ height: '320px', backgroundColor: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', textAlign: 'center' }}>
+                <FileText size={44} style={{ color: 'var(--text-muted)', marginBottom: '12px' }} />
+                <div style={{ fontWeight: 700, fontSize: '14.5px', color: 'var(--text)', marginBottom: '6px' }}>
+                  {activePreviewDoc.data?.name}
+                </div>
+                <div style={{ fontSize: '13px', color: 'var(--text-muted)', maxWidth: '420px' }}>
+                  {previewState.error}
+                </div>
               </div>
-              <div style={{ background: '#ffffff', padding: '12px 20px', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '12.5px', color: 'var(--text-muted)', maxWidth: '420px' }}>
-                🔍 <strong>Pratinjau Dokumen Mock:</strong> NIK 3201123456780001 dan nama tertera cocok dengan data isian formulir calon siswa.
+            ) : previewState.contentType.startsWith('image/') ? (
+              <div style={{ maxHeight: '480px', overflow: 'auto', textAlign: 'center', background: '#f8fafc', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', padding: '12px' }}>
+                <img
+                  src={previewState.url}
+                  alt={activePreviewDoc.data?.name || 'Pratinjau Dokumen'}
+                  style={{ maxWidth: '100%', maxHeight: '440px', objectFit: 'contain', borderRadius: '4px' }}
+                />
               </div>
-            </div>
+            ) : (
+              <iframe
+                title={activePreviewDoc.title}
+                src={previewState.url}
+                style={{ width: '100%', height: '460px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', background: '#f8fafc' }}
+              />
+            )}
           </div>
         </div>
       )}
