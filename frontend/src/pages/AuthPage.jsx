@@ -312,7 +312,7 @@ export default function AuthPage() {
             <form onSubmit={handleAdminSubmit}>
               <div className="form-group">
                 <label className="form-label">
-                  Email / NIP Petugas Panitia <span className="req">*</span>
+                  Email Petugas Panitia <span className="req">*</span>
                 </label>
                 <input
                   type="text"

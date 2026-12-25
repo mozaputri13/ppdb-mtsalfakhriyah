@@ -5,11 +5,11 @@
 // =========================================================================
 
 export const SCHOOL_INFO = {
-  name: 'MTs / SMP Negeri 1 Harapan Bangsa',
+  name: 'MTs Al-Fakhriyah',
   academicYear: '2026/2027',
-  address: 'Jl. Pendidikan No. 45, Harapan Jaya, Kota Mandiri',
+  address: 'Jl. Pendidikan No. 45, Kota Mandiri',
   phone: '(021) 555-0199',
-  email: 'ppdb@smpn1harapan.sch.id',
+  email: 'ppdb@mtsalfakhriyah.sch.id',
   registrationSchedule: {
     start: '1 Mei 2026',
     end: '30 Juni 2026',

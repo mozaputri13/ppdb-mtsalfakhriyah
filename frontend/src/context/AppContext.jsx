@@ -154,7 +154,7 @@ export function AppProvider({ children }) {
     const password = credentials?.password || 'password123';
 
     try {
-      const res = await api.login(identifier, password);
+      const res = await api.login(identifier, password, role);
       if (res && res.token) {
         localStorage.setItem('ppdb_token', res.token);
         setCurrentUser(res.user);

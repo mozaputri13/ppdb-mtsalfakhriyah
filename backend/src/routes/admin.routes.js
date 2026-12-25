@@ -337,9 +337,9 @@ router.get('/reports/official-decree', (req, res) => {
     const stats = {
       totalQuota: settings.quota_total || 216,
       totalAccepted: acceptedList.length,
-      skNumber: '421.3 / 088 / PAN-PPDB / SMPN1 / 2026',
+      skNumber: '421.3 / 088 / PAN-PPDB / MTSAF / 2026',
       academicYear: '2026 / 2027',
-      schoolName: 'SMP NEGERI 1 HARAPAN',
+      schoolName: 'MTS AL-FAKHRIYAH',
       headmaster: {
         name: 'Drs. H. Ahmad Dahlan, M.Pd',
         nip: '19720514 199803 1 002'
@@ -397,7 +397,7 @@ router.get('/reports/export-pdf', (req, res) => {
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Laporan Rekapitulasi Kelulusan PPDB 2026 - SMP Negeri 1 Harapan</title>
+  <title>Laporan Rekapitulasi Kelulusan PPDB 2026 - MTs Al-Fakhriyah</title>
   <style>
     @page {
       size: A4 portrait;
@@ -508,14 +508,14 @@ router.get('/reports/export-pdf', (req, res) => {
     <div class="kop-text">
       <h4>PEMERINTAH PROVINSI / KEMENTERIAN AGAMA</h4>
       <h3>DINAS PENDIDIKAN DAN KEBUDAYAAN</h3>
-      <h2>SMP NEGERI 1 HARAPAN</h2>
-      <p>Jl. Pendidikan Mandiri No. 45, Telp: (021) 8876543 | Laman: ppdb.smpn1harapan.sch.id</p>
+      <h2>MTS AL-FAKHRIYAH</h2>
+      <p>Jl. Pendidikan No. 45, Telp: (021) 555-0199 | Laman: ppdb.mtsalfakhriyah.sch.id</p>
     </div>
   </div>
 
   <div class="document-title">
     <h3>SURAT KEPUTUSAN PENETAPAN KELULUSAN PPDB</h3>
-    <p>NOMOR: 421.3 / 088 / PAN-PPDB / SMPN1 / 2026</p>
+    <p>NOMOR: 421.3 / 088 / PAN-PPDB / MTSAF / 2026</p>
   </div>
 
   <div class="meta-box">
@@ -542,13 +542,13 @@ router.get('/reports/export-pdf', (req, res) => {
 
   <div class="signatures">
     <div class="sig-box">
-      <p>Mengetahui,<br>Kepala SMP Negeri 1 Harapan</p>
+      <p>Mengetahui,<br>Kepala MTs Al-Fakhriyah</p>
       <div class="sig-space"></div>
       <p class="sig-name">Drs. H. Ahmad Dahlan, M.Pd</p>
       <p>NIP. 19720514 199803 1 002</p>
     </div>
     <div class="sig-box">
-      <p>Ditetapkan di: Harapan Jaya<br>Pada Tanggal: ${dateStr}<br>Ketua Panitia PPDB</p>
+      <p>Ditetapkan di: Kota Mandiri<br>Pada Tanggal: ${dateStr}<br>Ketua Panitia PPDB</p>
       <div class="sig-space"></div>
       <p class="sig-name">Hj. Siti Rahmawati, S.Pd</p>
       <p>NIP. 19800812 200501 2 004</p>

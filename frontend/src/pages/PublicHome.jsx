@@ -54,7 +54,8 @@ export default function PublicHome() {
       quotaPercent: '50%',
       quotaStudents: '108 Siswa',
       color: '#15803d',
-      bgLight: '#ecfdf5',
+      bgLight: '#dcfce7',
+      cardBg: 'linear-gradient(180deg, #ffffff 0%, #dcfce7 100%)',
       borderColor: '#86efac',
       icon: Compass,
       desc: 'Diperuntukkan bagi calon peserta didik yang berdomisili di dalam wilayah zonasi terdekat dengan sekolah berdasarkan alamat Kartu Keluarga (KK).',
@@ -65,9 +66,10 @@ export default function PublicHome() {
       name: 'Jalur Prestasi',
       quotaPercent: '30%',
       quotaStudents: '65 Siswa',
-      color: '#0284c7',
-      bgLight: '#e0f2fe',
-      borderColor: '#7dd3fc',
+      color: '#b45309',
+      bgLight: '#fef3c7',
+      cardBg: 'linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%)',
+      borderColor: '#fcd34d',
       icon: Trophy,
       desc: 'Dibuka untuk calon siswa dengan nilai rata-rata rapor tertinggi serta sertifikat/piagam kejuaraan akademik, sains, seni, maupun olahraga.',
       syarat: ['Rata-rata nilai rapor min. 80.0', 'Sertifikat kejuaraan resmi (jika ada)', 'Portofolio prestasi']
@@ -77,9 +79,10 @@ export default function PublicHome() {
       name: 'Jalur Afirmasi',
       quotaPercent: '15%',
       quotaStudents: '32 Siswa',
-      color: '#d97706',
-      bgLight: '#fef3c7',
-      borderColor: '#fde68a',
+      color: '#0f766e',
+      bgLight: '#ccfbf1',
+      cardBg: 'linear-gradient(180deg, #f0fdfa 0%, #ccfbf1 100%)',
+      borderColor: '#5eead4',
       icon: HeartHandshake,
       desc: 'Didedikasikan untuk calon siswa dari keluarga ekonomi kurang mampu serta penyandang disabilitas yang memenuhi kualifikasi sekolah.',
       syarat: ['Pemegang KIP / PKH / KKS aktif', 'Surat pernyataan orang tua', 'Surat rekomendasi dinas sosial']
@@ -89,9 +92,10 @@ export default function PublicHome() {
       name: 'Jalur Perpindahan Tugas',
       quotaPercent: '5%',
       quotaStudents: '11 Siswa',
-      color: '#7c3aed',
-      bgLight: '#f5f3ff',
-      borderColor: '#ddd6fe',
+      color: '#4d7c0f',
+      bgLight: '#ecfccb',
+      cardBg: 'linear-gradient(180deg, #f7fee7 0%, #ecfccb 100%)',
+      borderColor: '#bef264',
       icon: Building2,
       desc: 'Disediakan khusus bagi calon siswa yang orang tua/walinya dipindahtugaskan secara resmi oleh instansi/lembaga serta untuk anak pendidik/tenaga kependidikan.',
       syarat: ['Surat penugasan resmi orang tua', 'SK mengajar (bagi anak guru)', 'Surat keterangan domisili baru']
@@ -101,7 +105,7 @@ export default function PublicHome() {
   const faqs = [
     {
       q: 'Apakah pendaftaran calon peserta didik baru dikenakan biaya?',
-      a: 'Tidak. Seluruh tahapan pendaftaran PPDB daring di MTs / SMP Negeri 1 Harapan Bangsa 100% bebas biaya (gratis tanpa pungutan liar).'
+      a: 'Tidak. Seluruh tahapan pendaftaran PPDB daring di MTs Al-Fakhriyah 100% bebas biaya (gratis tanpa pungutan liar).'
     },
     {
       q: 'Bagaimana jika ijazah resmi dari SD/MI belum diterbitkan?',
@@ -159,270 +163,209 @@ export default function PublicHome() {
 
   return (
     <div style={{ overflowX: 'hidden' }}>
-      {/* HERO SECTION ULTRA-MODERN */}
+      {/* HERO SECTION ULTRA-MODERN (CENTERED + BACKGROUND IMAGE) */}
       <section
         style={{
           position: 'relative',
-          background: 'radial-gradient(circle at 15% 20%, #ecfdf5 0%, #f8fafc 60%, #f1f5f9 100%)',
-          padding: '64px 0 72px',
-          borderBottom: '1px solid var(--border)',
+          backgroundImage: "url('/images/hero-students.jpg')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          padding: '88px 0 92px',
+          borderBottom: '4px solid #f59e0b',
           overflow: 'hidden'
         }}
       >
-        {/* Subtle Decorative Background Glow */}
+        {/* Fresh Green & Gold Gradient Overlay for Readability */}
         <div
           style={{
             position: 'absolute',
-            width: '600px',
-            height: '600px',
+            inset: 0,
+            background: 'linear-gradient(135deg, rgba(6, 78, 59, 0.84) 0%, rgba(22, 163, 74, 0.68) 55%, rgba(6, 95, 70, 0.86) 100%)',
+            pointerEvents: 'none'
+          }}
+        ></div>
+
+        {/* Subtle Gold Decorative Glow */}
+        <div
+          style={{
+            position: 'absolute',
+            width: '520px',
+            height: '520px',
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(21, 128, 61, 0.08) 0%, transparent 70%)',
-            top: '-150px',
-            right: '-100px',
+            background: 'radial-gradient(circle, rgba(253, 224, 71, 0.22) 0%, transparent 70%)',
+            top: '-180px',
+            left: '50%',
+            transform: 'translateX(-50%)',
             pointerEvents: 'none'
           }}
         ></div>
 
         <div className="container" style={{ position: 'relative', zIndex: 1 }}>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1.1fr 0.9fr',
-              gap: '48px',
-              alignItems: 'center'
-            }}
-            className="hero-grid"
-          >
-            {/* Left Content */}
-            <div>
-              {/* Badge */}
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  backgroundColor: '#ffffff',
-                  color: 'var(--primary)',
-                  fontWeight: 700,
-                  fontSize: '12.5px',
-                  padding: '8px 16px',
-                  borderRadius: '999px',
-                  marginBottom: '20px',
-                  boxShadow: 'var(--shadow-sm)',
-                  border: '1px solid #bbf7d0'
-                }}
-              >
-                <span className="badge-pulse">
-                  <span className="badge-dot"></span>
-                </span>
-                <span>PPDB TAHUN AJARAN {SCHOOL_INFO.academicYear} RESMI DIBUKA</span>
-              </div>
-
-              {/* Title */}
-              <h1
-                style={{
-                  fontSize: 'clamp(32px, 4.2vw, 50px)',
-                  fontWeight: 800,
-                  lineHeight: 1.18,
-                  marginBottom: '20px',
-                  letterSpacing: '-0.025em',
-                  color: '#0f172a'
-                }}
-              >
-                Mulai Langkah Masa Depan di{' '}
-                <span className="gradient-text-emerald">Sekolah Unggulan Berkarakter.</span>
-              </h1>
-
-              {/* Subtitle */}
-              <p
-                style={{
-                  fontSize: '16.5px',
-                  color: 'var(--text-muted)',
-                  lineHeight: 1.65,
-                  marginBottom: '32px',
-                  maxWidth: '560px'
-                }}
-              >
-                Sistem pendaftaran peserta didik baru daring terpadu, transparan, dan akuntabel.
-                Daftar mudah dari rumah, unggah dokumen digital secara aman, dan pantau status kelulusan secara real-time.
-              </p>
-
-              {/* Action Buttons */}
-              <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginBottom: '36px' }}>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => navigateTo('auth', 'register')}
-                  style={{
-                    padding: '13px 26px',
-                    fontSize: '15px',
-                    borderRadius: '12px',
-                    fontWeight: 700
-                  }}
-                >
-                  <UserPlus size={18} /> Daftar Calon Siswa Baru
-                </button>
-                <button
-                  className="btn btn-outline"
-                  onClick={() => navigateTo('auth', 'login')}
-                  style={{
-                    padding: '13px 22px',
-                    fontSize: '15px',
-                    borderRadius: '12px',
-                    fontWeight: 600
-                  }}
-                >
-                  Masuk Akun Pendaftar →
-                </button>
-              </div>
-
-              {/* Key Trust Highlights */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '24px',
-                  paddingTop: '20px',
-                  borderTop: '1px solid var(--border)',
-                  flexWrap: 'wrap'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div
-                    style={{
-                      width: '36px',
-                      height: '36px',
-                      borderRadius: '50%',
-                      background: '#ecfdf5',
-                      color: 'var(--primary)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    <Award size={20} />
-                  </div>
-                  <div>
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a' }}>Akreditasi A Unggul</div>
-                    <div style={{ fontSize: '11.5px', color: '#64748b' }}>Standar Nasional Pendidikan</div>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div
-                    style={{
-                      width: '36px',
-                      height: '36px',
-                      borderRadius: '50%',
-                      background: '#fef3c7',
-                      color: '#d97706',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    <ShieldCheck size={20} />
-                  </div>
-                  <div>
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a' }}>100% Bebas Biaya</div>
-                    <div style={{ fontSize: '11.5px', color: '#64748b' }}>Tanpa Pungutan Liar</div>
-                  </div>
-                </div>
-              </div>
+          <div style={{ maxWidth: '820px', margin: '0 auto', textAlign: 'center' }}>
+            {/* Badge */}
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                backdropFilter: 'blur(10px)',
+                color: '#fde68a',
+                fontWeight: 700,
+                fontSize: '12.5px',
+                padding: '8px 18px',
+                borderRadius: '999px',
+                marginBottom: '22px',
+                boxShadow: 'var(--shadow-sm)',
+                border: '1px solid rgba(251, 191, 36, 0.45)'
+              }}
+            >
+              <span className="badge-pulse">
+                <span className="badge-dot" style={{ backgroundColor: '#fbbf24' }}></span>
+              </span>
+              <span>PPDB {SCHOOL_INFO.name.toUpperCase()} {SCHOOL_INFO.academicYear} RESMI DIBUKA</span>
             </div>
 
-            {/* Right Visual Image & Floating Badges */}
-            <div style={{ position: 'relative' }}>
-              <div
-                className="animate-float"
+            {/* Centered Title */}
+            <h1
+              style={{
+                fontSize: 'clamp(32px, 4.5vw, 52px)',
+                fontWeight: 800,
+                lineHeight: 1.18,
+                marginBottom: '20px',
+                letterSpacing: '-0.025em',
+                color: '#ffffff',
+                textAlign: 'center',
+                textShadow: '0 2px 12px rgba(15, 23, 42, 0.35)'
+              }}
+            >
+              Mulai Langkah Masa Depan di{' '}
+              <span style={{ color: '#fbbf24' }}>Sekolah Unggulan Berkarakter.</span>
+            </h1>
+
+            {/* Centered Subtitle */}
+            <p
+              style={{
+                fontSize: '16.5px',
+                color: '#e2e8f0',
+                lineHeight: 1.7,
+                margin: '0 auto 32px',
+                maxWidth: '640px',
+                textAlign: 'center'
+              }}
+            >
+              Sistem pendaftaran peserta didik baru daring terpadu {SCHOOL_INFO.name} yang transparan dan akuntabel.
+              Daftar mudah dari rumah, unggah dokumen digital secara aman, dan pantau status kelulusan secara real-time.
+            </p>
+
+            {/* Centered Action Buttons */}
+            <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '38px' }}>
+              <button
+                className="btn btn-gold"
+                onClick={() => navigateTo('auth', 'register')}
                 style={{
-                  position: 'relative',
-                  borderRadius: '24px',
-                  overflow: 'hidden',
-                  boxShadow: 'var(--shadow-xl)',
-                  border: '4px solid #ffffff'
+                  padding: '13px 28px',
+                  fontSize: '15px',
+                  borderRadius: '12px',
+                  fontWeight: 700
                 }}
               >
-                <img
-                  src="/images/hero-students.jpg"
-                  alt="Siswa-siswi Berprestasi PPDB SMP Negeri 1 Harapan"
-                  style={{
-                    width: '100%',
-                    height: 'auto',
-                    display: 'block',
-                    objectFit: 'cover'
-                  }}
-                />
-                {/* Subtle Image Overlay */}
+                <UserPlus size={18} /> Daftar Calon Siswa Baru
+              </button>
+              <button
+                onClick={() => navigateTo('auth', 'login')}
+                style={{
+                  background: 'rgba(255, 255, 255, 0.14)',
+                  border: '1px solid rgba(255, 255, 255, 0.45)',
+                  color: '#ffffff',
+                  padding: '13px 24px',
+                  fontSize: '15px',
+                  borderRadius: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  backdropFilter: 'blur(8px)',
+                  transition: 'var(--transition)'
+                }}
+              >
+                Masuk Akun Pendaftar →
+              </button>
+            </div>
+
+            {/* Centered Key Trust Highlights */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '28px',
+                paddingTop: '24px',
+                borderTop: '1px solid rgba(255, 255, 255, 0.18)',
+                flexWrap: 'wrap'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', textAlign: 'left' }}>
                 <div
                   style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background: 'linear-gradient(to top, rgba(15, 23, 42, 0.45) 0%, transparent 60%)'
-                  }}
-                ></div>
-                <div
-                  style={{
-                    position: 'absolute',
-                    bottom: '16px',
-                    left: '20px',
-                    right: '20px',
-                    color: '#ffffff'
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '50%',
+                    background: 'rgba(251, 191, 36, 0.18)',
+                    border: '1px solid rgba(251, 191, 36, 0.4)',
+                    color: '#fbbf24',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
                   }}
                 >
-                  <div style={{ fontSize: '15px', fontWeight: 800, textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>
-                    {SCHOOL_INFO.name}
-                  </div>
-                  <div style={{ fontSize: '12px', color: '#e2e8f0', textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>
-                    Mencetak Generasi Cerdas, Berakhlak Mulia & Berprestasi
-                  </div>
+                  <Award size={20} />
+                </div>
+                <div>
+                  <div style={{ fontSize: '13px', fontWeight: 800, color: '#ffffff' }}>Akreditasi A Unggul</div>
+                  <div style={{ fontSize: '11.5px', color: '#cbd5e1' }}>Standar Nasional Pendidikan</div>
                 </div>
               </div>
 
-              {/* Floating Badge 1 (Top Left) */}
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '-16px',
-                  left: '-16px',
-                  background: 'rgba(255, 255, 255, 0.95)',
-                  backdropFilter: 'blur(8px)',
-                  padding: '10px 16px',
-                  borderRadius: '16px',
-                  boxShadow: 'var(--shadow-lg)',
-                  border: '1px solid #e2e8f0',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px'
-                }}
-              >
-                <span style={{ fontSize: '22px' }}>🏆</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', textAlign: 'left' }}>
+                <div
+                  style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '50%',
+                    background: 'rgba(255, 255, 255, 0.14)',
+                    border: '1px solid rgba(255, 255, 255, 0.3)',
+                    color: '#93c5fd',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  <ShieldCheck size={20} />
+                </div>
                 <div>
-                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#0f172a' }}>Sekolah Unggulan</div>
-                  <div style={{ fontSize: '11px', color: '#64748b' }}>Juara Prestasi Provinsi</div>
+                  <div style={{ fontSize: '13px', fontWeight: 800, color: '#ffffff' }}>100% Bebas Biaya</div>
+                  <div style={{ fontSize: '11.5px', color: '#cbd5e1' }}>Tanpa Pungutan Liar</div>
                 </div>
               </div>
 
-              {/* Floating Badge 2 (Bottom Right) */}
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: '-18px',
-                  right: '-16px',
-                  background: 'rgba(255, 255, 255, 0.95)',
-                  backdropFilter: 'blur(8px)',
-                  padding: '10px 18px',
-                  borderRadius: '16px',
-                  boxShadow: 'var(--shadow-lg)',
-                  border: '1px solid #bbf7d0',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px'
-                }}
-              >
-                <span style={{ fontSize: '22px' }}>📊</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', textAlign: 'left' }}>
+                <div
+                  style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '50%',
+                    background: 'rgba(251, 191, 36, 0.18)',
+                    border: '1px solid rgba(251, 191, 36, 0.4)',
+                    color: '#fbbf24',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  <Trophy size={20} />
+                </div>
                 <div>
-                  <div style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--primary)' }}>Kuota 216 Siswa</div>
-                  <div style={{ fontSize: '11px', color: '#64748b' }}>4 Jalur Penerimaan</div>
+                  <div style={{ fontSize: '13px', fontWeight: 800, color: '#ffffff' }}>Kuota 216 Siswa</div>
+                  <div style={{ fontSize: '11.5px', color: '#cbd5e1' }}>4 Jalur Penerimaan Resmi</div>
                 </div>
               </div>
             </div>
@@ -431,50 +374,50 @@ export default function PublicHome() {
       </section>
 
       {/* STATS STRIP COUNTER SECTION */}
-      <section style={{ backgroundColor: '#ffffff', borderBottom: '1px solid var(--border)', padding: '28px 0' }}>
+      <section style={{ background: 'linear-gradient(90deg, #dcfce7 0%, #fef9c3 50%, #d1fae5 100%)', borderBottom: '1px solid #bbf7d0', padding: '30px 0' }}>
         <div className="container">
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-              gap: '20px'
+              gap: '16px'
             }}
           >
-            <div style={{ textAlign: 'center', padding: '10px' }}>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: 'var(--primary)' }}>216</div>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a' }}>Total Daya Tampung</div>
-              <div style={{ fontSize: '11.5px', color: '#64748b' }}>Kuota Resmi Tahun 2026</div>
+            <div style={{ textAlign: 'center', padding: '18px 14px', background: 'rgba(255, 255, 255, 0.75)', borderRadius: '14px', borderTop: '4px solid #16a34a', boxShadow: 'var(--shadow-xs)' }}>
+              <div style={{ fontSize: '32px', fontWeight: 800, color: '#15803d' }}>216</div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f291e' }}>Total Daya Tampung</div>
+              <div style={{ fontSize: '11.5px', color: '#4b6358' }}>Kuota Resmi Tahun 2026</div>
             </div>
 
-            <div style={{ textAlign: 'center', padding: '10px', borderLeft: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: '#0284c7' }}>4 Jalur</div>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a' }}>Pilihan Pendaftaran</div>
-              <div style={{ fontSize: '11.5px', color: '#64748b' }}>Zonasi, Prestasi, Afirmasi, Mutasi</div>
+            <div style={{ textAlign: 'center', padding: '18px 14px', background: 'rgba(255, 251, 235, 0.85)', borderRadius: '14px', borderTop: '4px solid #f59e0b', boxShadow: 'var(--shadow-xs)' }}>
+              <div style={{ fontSize: '32px', fontWeight: 800, color: '#b45309' }}>4 Jalur</div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f291e' }}>Pilihan Pendaftaran</div>
+              <div style={{ fontSize: '11.5px', color: '#78350f' }}>Zonasi, Prestasi, Afirmasi, Mutasi</div>
             </div>
 
-            <div style={{ textAlign: 'center', padding: '10px', borderLeft: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: '#d97706' }}>100%</div>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a' }}>Sistem Daring Penuh</div>
-              <div style={{ fontSize: '11.5px', color: '#64748b' }}>Daftar & Pantau Dari Rumah</div>
+            <div style={{ textAlign: 'center', padding: '18px 14px', background: 'rgba(240, 253, 250, 0.85)', borderRadius: '14px', borderTop: '4px solid #0d9488', boxShadow: 'var(--shadow-xs)' }}>
+              <div style={{ fontSize: '32px', fontWeight: 800, color: '#0f766e' }}>100%</div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f291e' }}>Sistem Daring Penuh</div>
+              <div style={{ fontSize: '11.5px', color: '#115e59' }}>Daftar & Pantau Dari Rumah</div>
             </div>
 
-            <div style={{ textAlign: 'center', padding: '10px', borderLeft: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: '#7c3aed' }}>24/7</div>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a' }}>Akses Portal Sistem</div>
-              <div style={{ fontSize: '11.5px', color: '#64748b' }}>Layanan Terbuka Selama PPDB</div>
+            <div style={{ textAlign: 'center', padding: '18px 14px', background: 'rgba(247, 254, 231, 0.85)', borderRadius: '14px', borderTop: '4px solid #65a30d', boxShadow: 'var(--shadow-xs)' }}>
+              <div style={{ fontSize: '32px', fontWeight: 800, color: '#4d7c0f' }}>24/7</div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f291e' }}>Akses Portal Sistem</div>
+              <div style={{ fontSize: '11.5px', color: '#3f6212' }}>Layanan Terbuka Selama PPDB</div>
             </div>
           </div>
         </div>
       </section>
 
       {/* JALUR PENERIMAAN SECTION */}
-      <section style={{ padding: '64px 0', backgroundColor: 'var(--bg)' }}>
+      <section style={{ padding: '64px 0', background: 'linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%)' }}>
         <div className="container">
           <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 40px' }}>
-            <div style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '13px', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.05em' }}>
+            <div style={{ display: 'inline-block', background: '#fef3c7', color: '#b45309', border: '1px solid #fcd34d', padding: '4px 12px', borderRadius: '999px', fontWeight: 700, fontSize: '12px', textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.05em' }}>
               Pilihan Jalur Masuk
             </div>
-            <h2 style={{ fontSize: '30px', fontWeight: 800, color: '#0f172a', marginBottom: '12px' }}>
+            <h2 style={{ fontSize: '30px', fontWeight: 800, color: '#0f291e', marginBottom: '12px' }}>
               4 Jalur Penerimaan Peserta Didik Baru
             </h2>
             <p style={{ fontSize: '15px', color: 'var(--text-muted)' }}>
@@ -497,6 +440,8 @@ export default function PublicHome() {
                   className="card-modern"
                   style={{
                     padding: '28px',
+                    background: j.cardBg,
+                    border: `1px solid ${j.borderColor}`,
                     borderTop: `5px solid ${j.color}`,
                     display: 'flex',
                     flexDirection: 'column'
@@ -575,10 +520,10 @@ export default function PublicHome() {
       {/* QUICK ANNOUNCEMENT SEARCH SECTION (PENGUMUMAN RESMI) */}
       <section
         style={{
-          padding: '60px 0',
-          backgroundColor: '#ffffff',
-          borderTop: '1px solid var(--border)',
-          borderBottom: '1px solid var(--border)'
+          padding: '64px 0',
+          background: 'linear-gradient(135deg, #064e3b 0%, #047857 58%, #15803d 100%)',
+          borderTop: '3px solid #f59e0b',
+          borderBottom: '3px solid #f59e0b'
         }}
       >
         <div className="container" style={{ maxWidth: '960px' }}>
@@ -588,8 +533,9 @@ export default function PublicHome() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
-                background: '#ecfdf5',
-                color: 'var(--primary)',
+                background: 'rgba(254, 243, 199, 0.16)',
+                color: '#fde68a',
+                border: '1px solid rgba(251, 191, 36, 0.4)',
                 padding: '6px 14px',
                 borderRadius: '999px',
                 fontSize: '12.5px',
@@ -599,17 +545,17 @@ export default function PublicHome() {
             >
               <BellRing size={16} /> HASIL SELEKSI PPDB
             </div>
-            <h2 style={{ fontSize: '28px', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '28px', fontWeight: 800, color: '#ffffff', marginBottom: '8px' }}>
               Pengumuman Kelulusan Resmi
             </h2>
-            <p style={{ fontSize: '15px', color: 'var(--text-muted)' }}>
+            <p style={{ fontSize: '15px', color: '#d1fae5' }}>
               Cek hasil penetapan kelulusan calon siswa baru. Data NISN disamarkan demi kepatuhan privasi (UU PDP).
             </p>
           </div>
 
           {/* If Announcement Published */}
           {announcementData?.isPublished ? (
-            <div className="card-modern" style={{ padding: '28px' }}>
+            <div className="card-modern" style={{ padding: '28px', background: '#fffbeb', border: '1px solid #fde68a' }}>
               {/* Search Box */}
               <div style={{ display: 'flex', gap: '12px', marginBottom: '24px', flexWrap: 'wrap' }}>
                 <div style={{ position: 'relative', flex: 1, minWidth: '260px' }}>
@@ -651,7 +597,7 @@ export default function PublicHome() {
                           <td style={{ padding: '12px 14px', fontWeight: 700, color: '#0f172a' }}>{app.nama_lengkap}</td>
                           <td style={{ padding: '12px 14px', fontFamily: 'monospace', color: '#64748b' }}>{app.nisn_masked}</td>
                           <td style={{ padding: '12px 14px' }}>
-                            <span style={{ fontSize: '12px', padding: '3px 8px', borderRadius: '6px', background: '#ecfdf5', color: '#15803d', fontWeight: 600 }}>
+                            <span style={{ fontSize: '12px', padding: '3px 8px', borderRadius: '6px', background: '#fef3c7', color: '#b45309', fontWeight: 600 }}>
                               {app.jalur}
                             </span>
                           </td>
@@ -679,7 +625,8 @@ export default function PublicHome() {
               style={{
                 padding: '36px',
                 textAlign: 'center',
-                background: 'linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)'
+                background: 'linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%)',
+                border: '1px solid #fcd34d'
               }}
             >
               <div
@@ -716,13 +663,13 @@ export default function PublicHome() {
       </section>
 
       {/* ALUR 4 LANGKAH MUDAH */}
-      <section style={{ padding: '64px 0', backgroundColor: 'var(--bg)' }}>
+      <section style={{ padding: '64px 0', background: 'linear-gradient(180deg, #fefce8 0%, #fef9c3 100%)' }}>
         <div className="container">
           <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 40px' }}>
-            <div style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '13px', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.05em' }}>
+            <div style={{ display: 'inline-block', background: '#dcfce7', color: '#15803d', border: '1px solid #86efac', padding: '4px 12px', borderRadius: '999px', fontWeight: 700, fontSize: '12px', textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.05em' }}>
               Alur Pendaftaran
             </div>
-            <h2 style={{ fontSize: '30px', fontWeight: 800, color: '#0f172a', marginBottom: '10px' }}>
+            <h2 style={{ fontSize: '30px', fontWeight: 800, color: '#0f291e', marginBottom: '10px' }}>
               4 Langkah Mudah Pendaftaran
             </h2>
             <p style={{ fontSize: '15px', color: 'var(--text-muted)' }}>
@@ -731,13 +678,13 @@ export default function PublicHome() {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '22px' }}>
-            <div className="card-modern" style={{ padding: '26px' }}>
+            <div className="card-modern" style={{ padding: '26px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderTop: '4px solid #16a34a' }}>
               <div
                 style={{
                   width: '44px',
                   height: '44px',
                   borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #15803d 0%, #16a34a 100%)',
+                  background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
                   color: '#ffffff',
                   fontWeight: 800,
                   display: 'flex',
@@ -745,49 +692,24 @@ export default function PublicHome() {
                   justifyContent: 'center',
                   fontSize: '18px',
                   marginBottom: '18px',
-                  boxShadow: '0 4px 12px rgba(21, 128, 61, 0.3)'
+                  boxShadow: '0 4px 12px rgba(22, 163, 74, 0.3)'
                 }}
               >
                 01
               </div>
-              <h3 style={{ fontSize: '17px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Buat Akun Siswa</h3>
-              <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.6 }}>
+              <h3 style={{ fontSize: '17px', fontWeight: 800, marginBottom: '8px', color: '#0f291e' }}>Buat Akun Siswa</h3>
+              <p style={{ fontSize: '13.5px', color: '#4b6358', lineHeight: 1.6 }}>
                 Daftar akun baru menggunakan NISN 10 digit resmi, nama lengkap calon siswa, dan email aktif orang tua/wali.
               </p>
             </div>
 
-            <div className="card-modern" style={{ padding: '26px' }}>
+            <div className="card-modern" style={{ padding: '26px', background: '#fffbeb', border: '1px solid #fde68a', borderTop: '4px solid #f59e0b' }}>
               <div
                 style={{
                   width: '44px',
                   height: '44px',
                   borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                  color: '#ffffff',
-                  fontWeight: 800,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '18px',
-                  marginBottom: '18px',
-                  boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)'
-                }}
-              >
-                02
-              </div>
-              <h3 style={{ fontSize: '17px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Isi Biodata & Dokumen</h3>
-              <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.6 }}>
-                Lengkapi data diri, orang tua, nilai ujian SD/MI, serta unggah 4 berkas kependudukan (KK, Akta, Pasfoto, SKL maks 2MB).
-              </p>
-            </div>
-
-            <div className="card-modern" style={{ padding: '26px' }}>
-              <div
-                style={{
-                  width: '44px',
-                  height: '44px',
-                  borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #d97706 0%, #b45309 100%)',
+                  background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
                   color: '#ffffff',
                   fontWeight: 800,
                   display: 'flex',
@@ -798,21 +720,21 @@ export default function PublicHome() {
                   boxShadow: '0 4px 12px rgba(217, 119, 6, 0.3)'
                 }}
               >
-                03
+                02
               </div>
-              <h3 style={{ fontSize: '17px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Verifikasi Administrasi</h3>
-              <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.6 }}>
-                Tim panitia memeriksa keabsahan data dan berkas. Jika terdapat kekeliruan, siswa dapat memperbarui berkas revisi.
+              <h3 style={{ fontSize: '17px', fontWeight: 800, marginBottom: '8px', color: '#0f291e' }}>Isi Biodata & Dokumen</h3>
+              <p style={{ fontSize: '13.5px', color: '#78350f', lineHeight: 1.6 }}>
+                Lengkapi data diri, orang tua, nilai ujian SD/MI, serta unggah 4 berkas kependudukan (KK, Akta, Pasfoto, SKL maks 2MB).
               </p>
             </div>
 
-            <div className="card-modern" style={{ padding: '26px' }}>
+            <div className="card-modern" style={{ padding: '26px', background: '#f0fdfa', border: '1px solid #99f6e4', borderTop: '4px solid #0d9488' }}>
               <div
                 style={{
                   width: '44px',
                   height: '44px',
                   borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)',
+                  background: 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)',
                   color: '#ffffff',
                   fontWeight: 800,
                   display: 'flex',
@@ -820,13 +742,38 @@ export default function PublicHome() {
                   justifyContent: 'center',
                   fontSize: '18px',
                   marginBottom: '18px',
-                  boxShadow: '0 4px 12px rgba(124, 58, 237, 0.3)'
+                  boxShadow: '0 4px 12px rgba(13, 148, 136, 0.3)'
+                }}
+              >
+                03
+              </div>
+              <h3 style={{ fontSize: '17px', fontWeight: 800, marginBottom: '8px', color: '#0f291e' }}>Verifikasi Administrasi</h3>
+              <p style={{ fontSize: '13.5px', color: '#115e59', lineHeight: 1.6 }}>
+                Tim panitia memeriksa keabsahan data dan berkas. Jika terdapat kekeliruan, siswa dapat memperbarui berkas revisi.
+              </p>
+            </div>
+
+            <div className="card-modern" style={{ padding: '26px', background: '#f7fee7', border: '1px solid #d9f99d', borderTop: '4px solid #65a30d' }}>
+              <div
+                style={{
+                  width: '44px',
+                  height: '44px',
+                  borderRadius: '12px',
+                  background: 'linear-gradient(135deg, #84cc16 0%, #4d7c0f 100%)',
+                  color: '#ffffff',
+                  fontWeight: 800,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '18px',
+                  marginBottom: '18px',
+                  boxShadow: '0 4px 12px rgba(101, 163, 13, 0.3)'
                 }}
               >
                 04
               </div>
-              <h3 style={{ fontSize: '17px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Pengumuman & Cetak Bukti</h3>
-              <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.6 }}>
+              <h3 style={{ fontSize: '17px', fontWeight: 800, marginBottom: '8px', color: '#0f291e' }}>Pengumuman & Cetak Bukti</h3>
+              <p style={{ fontSize: '13.5px', color: '#3f6212', lineHeight: 1.6 }}>
                 Lihat hasil seleksi kelulusan dan unduh lembar Tanda Bukti Pendaftaran resmi ber-QR Code untuk daftar ulang.
               </p>
             </div>
@@ -835,13 +782,13 @@ export default function PublicHome() {
       </section>
 
       {/* KEUNGGULAN SEKOLAH SECTION */}
-      <section style={{ padding: '64px 0', backgroundColor: '#ffffff', borderTop: '1px solid var(--border)' }}>
+      <section style={{ padding: '64px 0', background: 'linear-gradient(135deg, #dcfce7 0%, #ecfdf5 55%, #fef9c3 100%)', borderTop: '1px solid #bbf7d0' }}>
         <div className="container">
           <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 44px' }}>
-            <div style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '13px', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.05em' }}>
+            <div style={{ display: 'inline-block', background: '#ffffff', color: '#15803d', border: '1px solid #86efac', padding: '4px 12px', borderRadius: '999px', fontWeight: 700, fontSize: '12px', textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.05em' }}>
               Keunggulan Lembaga
             </div>
-            <h2 style={{ fontSize: '30px', fontWeight: 800, color: '#0f172a', marginBottom: '10px' }}>
+            <h2 style={{ fontSize: '30px', fontWeight: 800, color: '#0f291e', marginBottom: '10px' }}>
               Mengapa Memilih {SCHOOL_INFO.name}?
             </h2>
             <p style={{ fontSize: '15px', color: 'var(--text-muted)' }}>
@@ -850,42 +797,42 @@ export default function PublicHome() {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '24px' }}>
-            <div className="stat-box-modern">
-              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#ecfdf5', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+            <div className="stat-box-modern" style={{ background: 'linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%)', borderColor: '#86efac' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#16a34a', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
                 <Laptop size={24} />
               </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Laboratorium Komputer & AI</h3>
-              <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.6 }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f291e' }}>Laboratorium Komputer & AI</h3>
+              <p style={{ fontSize: '13.5px', color: '#4b6358', lineHeight: 1.6 }}>
                 Didukung 3 lab komputer berkecepatan tinggi, kurikulum literasi digital, dan pembelajaran coding untuk siswa.
               </p>
             </div>
 
-            <div className="stat-box-modern">
-              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+            <div className="stat-box-modern" style={{ background: 'linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%)', borderColor: '#fcd34d' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#d97706', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
                 <BookOpen size={24} />
               </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Program Tahfidz & Karakter</h3>
-              <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.6 }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f291e' }}>Program Tahfidz & Karakter</h3>
+              <p style={{ fontSize: '13.5px', color: '#78350f', lineHeight: 1.6 }}>
                 Pembiasaan ibadah harian, program tahfidz Al-Qur'an terpadu, dan pembentukan akhlak karimah berakhlak mulia.
               </p>
             </div>
 
-            <div className="stat-box-modern">
-              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#fef3c7', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+            <div className="stat-box-modern" style={{ background: 'linear-gradient(180deg, #f0fdfa 0%, #ccfbf1 100%)', borderColor: '#5eead4' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#0d9488', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
                 <Trophy size={24} />
               </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>18 Ekstrakurikuler Pilihan</h3>
-              <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.6 }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f291e' }}>18 Ekstrakurikuler Pilihan</h3>
+              <p style={{ fontSize: '13.5px', color: '#115e59', lineHeight: 1.6 }}>
                 Mulai dari Robotik, Pramuka, Palang Merah Remaja, Seni Musik Islami, hingga Futsal berprestasi tingkat nasional.
               </p>
             </div>
 
-            <div className="stat-box-modern">
-              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#f5f3ff', color: '#7c3aed', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+            <div className="stat-box-modern" style={{ background: 'linear-gradient(180deg, #f7fee7 0%, #ecfccb 100%)', borderColor: '#bef264' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#65a30d', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
                 <Building2 size={24} />
               </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>Lingkungan Sekolah Nyaman</h3>
-              <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.6 }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#0f291e' }}>Lingkungan Sekolah Nyaman</h3>
+              <p style={{ fontSize: '13.5px', color: '#3f6212', lineHeight: 1.6 }}>
                 Ruang kelas multimedia ber-AC, perpustakaan ramah anak, lapangan olahraga terstandar, dan kantin sehat higienis.
               </p>
             </div>
@@ -894,7 +841,7 @@ export default function PublicHome() {
       </section>
 
       {/* JADWAL DAN PERSYARATAN DOKUMEN SECTION */}
-      <section style={{ padding: '64px 0', backgroundColor: 'var(--bg)', borderTop: '1px solid var(--border)' }}>
+      <section style={{ padding: '64px 0', background: 'linear-gradient(180deg, #f7fee7 0%, #fefce8 100%)', borderTop: '1px solid #d9f99d' }}>
         <div className="container">
           <div
             style={{
@@ -906,30 +853,32 @@ export default function PublicHome() {
             className="syarat-grid"
           >
             {/* Jadwal Resmi */}
-            <div className="card-modern" style={{ padding: '32px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px', paddingBottom: '14px', borderBottom: '1px solid var(--border)' }}>
-                <Calendar size={24} style={{ color: 'var(--primary)' }} />
+            <div className="card-modern" style={{ padding: 0, background: '#ffffff', border: '1px solid #bbf7d0' }}>
+              <div style={{ background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)', borderBottom: '3px solid #fbbf24', padding: '22px 28px', display: 'flex', alignItems: 'center', gap: '12px', color: '#ffffff' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.18)', color: '#fde047', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Calendar size={22} />
+                </div>
                 <div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>Jadwal Resmi PPDB 2026</h3>
-                  <div style={{ fontSize: '12px', color: '#64748b' }}>Waktu Indonesia Barat (WIB)</div>
+                  <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#ffffff' }}>Jadwal Resmi PPDB 2026</h3>
+                  <div style={{ fontSize: '12px', color: '#dcfce7' }}>Waktu Indonesia Barat (WIB)</div>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '14px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid #f1f5f9' }}>
-                  <span style={{ color: '#64748b' }}>Pendaftaran Daring:</span>
+              <div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '14px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid #dcfce7' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Pendaftaran Daring:</span>
                   <strong>{SCHOOL_INFO.registrationSchedule.start} – {SCHOOL_INFO.registrationSchedule.end}</strong>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid #f1f5f9' }}>
-                  <span style={{ color: '#64748b' }}>Verifikasi Berkas Panitia:</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid #dcfce7' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Verifikasi Berkas Panitia:</span>
                   <strong>{SCHOOL_INFO.registrationSchedule.start} – {SCHOOL_INFO.registrationSchedule.verificationEnd}</strong>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid #f1f5f9' }}>
-                  <span style={{ color: '#64748b' }}>Pengumuman Kelulusan:</span>
-                  <strong style={{ color: 'var(--primary)' }}>{SCHOOL_INFO.registrationSchedule.announcementDate}</strong>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid #dcfce7' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Pengumuman Kelulusan:</span>
+                  <strong style={{ color: '#b45309', background: '#fef3c7', padding: '2px 8px', borderRadius: '6px' }}>{SCHOOL_INFO.registrationSchedule.announcementDate}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#64748b' }}>Daftar Ulang Siswa Baru:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Daftar Ulang Siswa Baru:</span>
                   <strong>{SCHOOL_INFO.registrationSchedule.reRegistration}</strong>
                 </div>
               </div>
@@ -937,27 +886,27 @@ export default function PublicHome() {
 
             {/* Dokumen & Garansi UU PDP */}
             <div>
-              <div style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '13px', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.05em' }}>
+              <div style={{ color: '#15803d', fontWeight: 700, fontSize: '13px', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.05em' }}>
                 Persyaratan Berkas
               </div>
-              <h2 style={{ fontSize: '28px', fontWeight: 800, color: '#0f172a', marginBottom: '14px' }}>
+              <h2 style={{ fontSize: '28px', fontWeight: 800, color: '#0f291e', marginBottom: '14px' }}>
                 Dokumen Digital yang Disiapkan
               </h2>
-              <p style={{ fontSize: '14.5px', color: '#64748b', marginBottom: '22px' }}>
+              <p style={{ fontSize: '14.5px', color: 'var(--text-muted)', marginBottom: '22px' }}>
                 Format didukung: <strong>PDF, JPG, PNG</strong> dengan ukuran maksimal <strong>2 MB</strong> per berkas.
               </p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '24px' }}>
                 {SCHOOL_INFO.requiredDocuments.map((doc) => (
-                  <div key={doc.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', background: '#ffffff', padding: '12px 16px', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                    <div style={{ color: 'var(--primary)' }}>
+                  <div key={doc.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', background: '#f0fdf4', padding: '12px 16px', borderRadius: '12px', border: '1px solid #bbf7d0' }}>
+                    <div style={{ color: '#16a34a' }}>
                       <CheckCircle size={18} />
                     </div>
                     <div style={{ flex: 1 }}>
-                      <strong style={{ fontSize: '14px', color: '#0f172a' }}>{doc.name}</strong>
-                      <div style={{ fontSize: '12px', color: '#64748b' }}>Wajib diunggah saat pengisian formulir</div>
+                      <strong style={{ fontSize: '14px', color: '#0f291e' }}>{doc.name}</strong>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Wajib diunggah saat pengisian formulir</div>
                     </div>
-                    <span style={{ fontSize: '11.5px', background: '#f1f5f9', color: '#475569', padding: '3px 8px', borderRadius: '6px', fontWeight: 600 }}>
+                    <span style={{ fontSize: '11.5px', background: '#fef3c7', color: '#b45309', padding: '3px 8px', borderRadius: '6px', fontWeight: 700, border: '1px solid #fde68a' }}>
                       Maks. 2 MB
                     </span>
                   </div>
@@ -967,17 +916,17 @@ export default function PublicHome() {
               {/* Garansi Keamanan Privasi Dokumen UU PDP */}
               <div
                 style={{
-                  background: 'linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%)',
+                  background: 'linear-gradient(135deg, #dcfce7 0%, #fef3c7 100%)',
                   padding: '16px 20px',
                   borderRadius: '14px',
-                  border: '1px solid #bbf7d0',
+                  border: '1px solid #86efac',
                   display: 'flex',
                   alignItems: 'flex-start',
                   gap: '12px'
                 }}
               >
-                <ShieldCheck size={22} style={{ color: 'var(--primary)', flexShrink: 0, marginTop: '2px' }} />
-                <div style={{ fontSize: '12.5px', color: '#166534', lineHeight: 1.5 }}>
+                <ShieldCheck size={22} style={{ color: '#15803d', flexShrink: 0, marginTop: '2px' }} />
+                <div style={{ fontSize: '12.5px', color: '#064e3b', lineHeight: 1.5 }}>
                   <strong>Kepatuhan Privasi Data (UU PDP No. 27/2022)</strong>: Dokumen kependudukan dan NIK calon siswa disimpan di ruang penyimpanan terisolasi dengan enkripsi UUID dan hanya dapat diakses oleh Panitia Verifikator resmi.
                 </div>
               </div>
@@ -987,13 +936,13 @@ export default function PublicHome() {
       </section>
 
       {/* FAQ SECTION */}
-      <section style={{ padding: '64px 0', backgroundColor: '#ffffff' }}>
+      <section style={{ padding: '64px 0', background: 'linear-gradient(180deg, #fffbeb 0%, #f0fdf4 100%)', borderTop: '1px solid #fde68a' }}>
         <div className="container" style={{ maxWidth: '820px' }}>
           <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-            <div style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '13px', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.05em' }}>
+            <div style={{ display: 'inline-block', background: '#fef3c7', color: '#b45309', border: '1px solid #fcd34d', padding: '4px 12px', borderRadius: '999px', fontWeight: 700, fontSize: '12px', textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.05em' }}>
               Tanya Jawab
             </div>
-            <h2 style={{ fontSize: '28px', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '28px', fontWeight: 800, color: '#0f291e', marginBottom: '8px' }}>
               Pertanyaan yang Sering Diajukan (FAQ)
             </h2>
             <p style={{ fontSize: '14.5px', color: 'var(--text-muted)' }}>
@@ -1006,19 +955,24 @@ export default function PublicHome() {
               <div
                 key={idx}
                 className="card-modern"
-                style={{ padding: '18px 22px', cursor: 'pointer' }}
+                style={{
+                  padding: '18px 22px',
+                  cursor: 'pointer',
+                  background: openFaq === idx ? '#dcfce7' : '#ffffff',
+                  borderColor: openFaq === idx ? '#16a34a' : '#fde68a'
+                }}
                 onClick={() => toggleFaq(idx)}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h4 style={{ fontSize: '15.5px', fontWeight: 700, color: '#0f172a' }}>
+                  <h4 style={{ fontSize: '15.5px', fontWeight: 700, color: '#0f291e' }}>
                     {faq.q}
                   </h4>
-                  <div style={{ color: 'var(--primary)', marginLeft: '12px' }}>
+                  <div style={{ color: openFaq === idx ? '#15803d' : '#d97706', marginLeft: '12px' }}>
                     {openFaq === idx ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
                   </div>
                 </div>
                 {openFaq === idx && (
-                  <p style={{ fontSize: '14px', color: '#475569', marginTop: '14px', lineHeight: 1.6, borderTop: '1px solid var(--border)', paddingTop: '12px' }}>
+                  <p style={{ fontSize: '14px', color: '#064e3b', marginTop: '14px', lineHeight: 1.6, borderTop: '1px solid #86efac', paddingTop: '12px' }}>
                     {faq.a}
                   </p>
                 )}
@@ -1029,11 +983,12 @@ export default function PublicHome() {
       </section>
 
       {/* CALL TO ACTION BANNER ELEGAN */}
-      <section style={{ padding: '0 0 64px' }}>
+      <section style={{ padding: '16px 0 64px', background: '#f0fdf4' }}>
         <div className="container">
           <div
             style={{
-              background: 'linear-gradient(135deg, #064e3b 0%, #15803d 60%, #047857 100%)',
+              background: 'linear-gradient(135deg, #15803d 0%, #16a34a 52%, #ca8a04 100%)',
+              borderBottom: '4px solid #fde047',
               color: '#ffffff',
               borderRadius: '24px',
               padding: '52px 36px',

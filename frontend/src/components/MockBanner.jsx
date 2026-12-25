@@ -19,8 +19,9 @@ export default function MockBanner() {
       {/* Top Professional Announcement Ribbon */}
       <div
         style={{
-          background: 'linear-gradient(90deg, #064e3b 0%, #15803d 50%, #047857 100%)',
+          background: 'linear-gradient(90deg, #065f46 0%, #16a34a 52%, #15803d 100%)',
           color: '#ffffff',
+          borderBottom: '2px solid #fbbf24',
           fontSize: '12px',
           padding: '6px 16px',
           fontWeight: 600,
@@ -35,10 +36,10 @@ export default function MockBanner() {
         }}
       >
         <span className="badge-pulse" style={{ marginRight: '4px' }}>
-          <span className="badge-dot" style={{ backgroundColor: '#4ade80' }}></span>
+          <span className="badge-dot" style={{ backgroundColor: '#fbbf24' }}></span>
         </span>
         <span>
-          📢 <strong>PPDB Tahun Ajaran 2026/2027 Resmi Dibuka</strong> — Kuota 216 Siswa • Pendaftaran Daring 100% Bebas Biaya
+          📢 <strong>PPDB MTs Al-Fakhriyah Tahun Ajaran 2026/2027 Resmi Dibuka</strong> — Kuota 216 Siswa • Pendaftaran Daring 100% Bebas Biaya
         </span>
       </div>
 
@@ -131,7 +132,7 @@ export default function MockBanner() {
                       borderRadius: '6px',
                       fontSize: '10.5px',
                       fontWeight: globalSimState === st ? 700 : 500,
-                      background: globalSimState === st ? '#15803d' : '#1e293b',
+                      background: globalSimState === st ? '#16a34a' : '#1e293b',
                       color: globalSimState === st ? '#ffffff' : '#cbd5e1',
                       border: 'none',
                       cursor: 'pointer',
@@ -154,7 +155,7 @@ export default function MockBanner() {
                     style={{
                       flex: 1,
                       padding: '6px 8px',
-                      background: '#15803d',
+                      background: '#16a34a',
                       color: '#fff',
                       border: 'none',
                       borderRadius: '8px',

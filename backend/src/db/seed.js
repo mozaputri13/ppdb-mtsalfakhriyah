@@ -12,6 +12,11 @@ export async function seedInitialData() {
 
   const salt = await bcrypt.genSalt(10);
   const defaultPasswordHash = await bcrypt.hash('password123', salt);
+  const adminEmail = process.env.ADMIN_EMAIL || 'panitia.ppdb@smpn1harapan.sch.id';
+  const adminName = process.env.ADMIN_NAME || 'Drs. H. Syamsul Huda, M.Pd.';
+  const adminPasswordHash = process.env.ADMIN_PASSWORD
+    ? await bcrypt.hash(process.env.ADMIN_PASSWORD, salt)
+    : defaultPasswordHash;
 
   // 1. Seed Users
   const adminId = 'admin-001';
@@ -23,9 +28,9 @@ export async function seedInitialData() {
   `).run(
     adminId,
     null,
-    'panitia.ppdb@smpn1harapan.sch.id',
-    'Drs. H. Syamsul Huda, M.Pd.',
-    defaultPasswordHash,
+    adminEmail,
+    adminName,
+    adminPasswordHash,
     'admin'
   );
 

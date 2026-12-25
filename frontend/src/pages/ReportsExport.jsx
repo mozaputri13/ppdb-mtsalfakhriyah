@@ -273,10 +273,10 @@ export default function ReportsExport() {
                 <div style={{ fontSize: '13px', textTransform: 'uppercase', letterSpacing: '1px' }}>PEMERINTAH KABUPATEN / KEMENTERIAN AGAMA</div>
                 <div style={{ fontSize: '14px', fontWeight: 600, textTransform: 'uppercase' }}>DINAS PENDIDIKAN DAN KEBUDAYAAN</div>
                 <div style={{ fontSize: '18px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px', marginTop: '2px' }}>
-                  {decreeData?.schoolName || 'SMP NEGERI 1 HARAPAN'}
+                  {decreeData?.schoolName || 'MTS AL-FAKHRIYAH'}
                 </div>
                 <div style={{ fontSize: '11px', color: '#475569', fontStyle: 'italic', marginTop: '4px' }}>
-                  Jl. Pendidikan Mandiri No. 45 | Telp: (021) 8876543 | Laman: ppdb.smpn1harapan.sch.id
+                  Jl. Pendidikan No. 45 | Telp: (021) 555-0199 | Laman: ppdb.mtsalfakhriyah.sch.id
                 </div>
               </div>
 
@@ -286,7 +286,7 @@ export default function ReportsExport() {
                   SURAT KEPUTUSAN PENETAPAN HASIL SELEKSI PPDB
                 </div>
                 <div style={{ fontSize: '12px', marginTop: '4px' }}>
-                  NOMOR: {decreeData?.skNumber || '421.3 / 088 / PAN-PPDB / SMPN1 / 2026'}
+                  NOMOR: {decreeData?.skNumber || '421.3 / 088 / PAN-PPDB / MTSAF / 2026'}
                 </div>
               </div>
 
@@ -341,14 +341,14 @@ export default function ReportsExport() {
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '40px', fontSize: '12px' }}>
                 <div style={{ textAlign: 'center', width: '220px' }}>
                   <div>Mengetahui,</div>
-                  <div>Kepala SMP Negeri 1 Harapan</div>
+                  <div>Kepala MTs Al-Fakhriyah</div>
                   <div style={{ height: '65px' }}></div>
                   <div style={{ fontWeight: 800, textDecoration: 'underline' }}>{decreeData?.headmaster?.name || 'Drs. H. Ahmad Dahlan, M.Pd'}</div>
                   <div style={{ fontSize: '11px', color: '#475569' }}>NIP. {decreeData?.headmaster?.nip || '19720514 199803 1 002'}</div>
                 </div>
 
                 <div style={{ textAlign: 'center', width: '220px' }}>
-                  <div>Ditetapkan di: Harapan Jaya</div>
+                  <div>Ditetapkan di: Kota Mandiri</div>
                   <div>Ketua Panitia PPDB 2026</div>
                   <div style={{ height: '65px' }}></div>
                   <div style={{ fontWeight: 800, textDecoration: 'underline' }}>{decreeData?.committeeHead?.name || 'Hj. Siti Rahmawati, S.Pd'}</div>

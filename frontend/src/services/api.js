@@ -31,10 +31,10 @@ export async function request(endpoint, options = {}) {
 
 export const api = {
   // Auth
-  login: (identifier, password) =>
+  login: (identifier, password, portal = null) =>
     request('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ identifier, password })
+      body: JSON.stringify({ identifier, password, ...(portal ? { portal } : {}) })
     }),
 
   register: (nisn, nama, email, password) =>

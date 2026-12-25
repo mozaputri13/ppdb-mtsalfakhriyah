@@ -117,8 +117,8 @@ export default function StudentDashboard() {
                 textAlign: 'center',
                 padding: '12px 8px',
                 borderRadius: '12px',
-                background: item.alert ? '#fef3c7' : item.done ? '#ecfdf5' : '#f8fafc',
-                border: item.alert ? '1px solid #fde68a' : item.done ? '1px solid #bbf7d0' : '1px solid var(--border)'
+                background: item.alert ? '#fef3c7' : item.done ? '#dcfce7' : '#f8fafc',
+                border: item.alert ? '1px solid #fde68a' : item.done ? '1px solid #86efac' : '1px solid var(--border)'
               }}
             >
               <div

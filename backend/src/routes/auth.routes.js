@@ -82,20 +82,33 @@ router.post('/register', authLimiter, async (req, res) => {
 // POST /api/auth/login (Login Siswa atau Panitia)
 router.post('/login', authLimiter, async (req, res) => {
   try {
-    const { identifier, password } = req.body; // identifier can be email or nisn
+    const { identifier, password, portal } = req.body; // identifier can be email or nisn
+
+    const invalidMsg = portal === 'admin'
+      ? 'Email petugas atau kata sandi tidak sesuai.'
+      : portal === 'student'
+        ? 'NISN atau kata sandi tidak sesuai.'
+        : 'Email, NISN, atau kata sandi tidak sesuai.';
 
     if (!identifier || !password) {
-      return res.status(400).json({ error: 'Email/NISN dan kata sandi wajib diisi.' });
+      const missingMsg = portal === 'admin'
+        ? 'Email petugas dan kata sandi wajib diisi.'
+        : 'Email/NISN dan kata sandi wajib diisi.';
+      return res.status(400).json({ error: missingMsg });
     }
 
     const user = db.prepare('SELECT * FROM users WHERE email = ? OR nisn = ?').get(identifier, identifier);
     if (!user) {
-      return res.status(401).json({ error: 'Email, NISN, atau kata sandi tidak sesuai.' });
+      return res.status(401).json({ error: invalidMsg });
+    }
+
+    if (portal && user.role !== portal) {
+      return res.status(401).json({ error: invalidMsg });
     }
 
     const isMatch = await bcrypt.compare(password, user.password_hash);
     if (!isMatch) {
-      return res.status(401).json({ error: 'Email, NISN, atau kata sandi tidak sesuai.' });
+      return res.status(401).json({ error: invalidMsg });
     }
 
     let registrationId = null;

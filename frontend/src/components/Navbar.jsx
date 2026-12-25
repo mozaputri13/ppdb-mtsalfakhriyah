@@ -15,14 +15,14 @@ export default function Navbar() {
   return (
     <header
       style={{
-        backgroundColor: 'rgba(255, 255, 255, 0.94)',
+        backgroundColor: 'rgba(240, 253, 244, 0.92)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
-        borderBottom: '1px solid rgba(226, 232, 240, 0.8)',
+        borderBottom: '1px solid #bbf7d0',
         position: 'sticky',
         top: 0,
         zIndex: 900,
-        boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.04)'
+        boxShadow: '0 4px 20px -2px rgba(22, 163, 74, 0.08)'
       }}
     >
       <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '72px' }}>
@@ -36,12 +36,13 @@ export default function Navbar() {
               width: '44px',
               height: '44px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #15803d 0%, #166534 100%)',
-              color: '#ffffff',
+              background: 'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+              color: '#fef08a',
+              border: '1.5px solid #fbbf24',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 4px 12px rgba(21, 128, 61, 0.28)'
+              boxShadow: '0 4px 12px rgba(22, 163, 74, 0.28)'
             }}
           >
             <GraduationCap size={26} />
